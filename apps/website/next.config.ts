@@ -10,10 +10,11 @@ const nextConfig: NextConfig = {
     return {beforeFiles:[],afterFiles:[],fallback:[{source:'/mobile/:path*',destination:'/mobile/index.html'}]};
   },
   async redirects() {
-    const ministry = new URL(process.env.MINISTRY_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:3002' : 'https://daegwangchurch-ministry.vercel.app'));
+    const ministry = new URL(process.env.MINISTRY_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:3002' : 'https://ministry.daegwangchurch.kr'));
     if (!['https:', 'http:'].includes(ministry.protocol) || ministry.username || ministry.password || ministry.pathname !== '/' || ministry.search || ministry.hash) throw new Error('MINISTRY_URL must be an HTTP(S) origin');
     if (process.env.NEXT_PUBLIC_SITE_URL && ministry.origin === new URL(process.env.NEXT_PUBLIC_SITE_URL).origin) throw new Error('MINISTRY_URL must differ from the website origin');
-    const redirects = [{ source: '/ministry/:path*', destination: ministry.origin + '/:path*', permanent: false }];
+    const publicMinistry = ministry.origin === 'https://daegwangchurch-ministry.vercel.app' ? 'https://ministry.daegwangchurch.kr' : ministry.origin;
+    const redirects = [{ source: '/ministry/:path*', destination: publicMinistry + '/:path*', permanent: publicMinistry === 'https://ministry.daegwangchurch.kr' }];
     if(process.env.UNIFIED_MANAGEMENT_ENABLED==='true')return [...redirects,...legacyManagementPaths.map(([source,destination])=>({source:source+'/:path*',destination:ministry.origin+destination,permanent:false})),{source:'/admin/:path*',destination:ministry.origin+'/',permanent:false}];
     const admin = process.env.ADMIN_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : undefined);
     if (!admin) return redirects;
