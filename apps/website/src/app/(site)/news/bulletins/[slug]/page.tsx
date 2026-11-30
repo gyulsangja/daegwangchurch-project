@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -11,11 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const bulletin = await getPublishedBulletinBySlug(slug);
   if (!bulletin) return { title: "주보" };
-  return {
-    title: bulletin.title,
-    description: bulletin.summary ?? `${bulletin.worshipDate.toLocaleDateString("ko-KR")} 대광교회 주보`,
-    alternates: { canonical: `/news/bulletins/${bulletin.slug}` },
-  };
+  return publicMetadata({title:bulletin.title,description:bulletin.summary ?? `${bulletin.worshipDate.toLocaleDateString("ko-KR")} 대광교회 주보`,path:"/news/bulletins/"+encodeURIComponent(bulletin.slug)});
 }
 
 export default async function BulletinPage({ params }: Props) {

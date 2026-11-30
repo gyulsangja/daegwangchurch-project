@@ -1,13 +1,10 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 
 import { NewsListPage } from "../../../../components/content/news-list-page";
 import { getEventDescription, getPublishedEvents } from "@daegwang/server/features/events/queries";
 
-export const metadata: Metadata = {
-  title: "교회 일정",
-  description: "대광교회의 예배·교육·공동체 행사 일정을 확인하세요. 각 일정에서 날짜와 장소, 행사 안내를 살펴보실 수 있습니다.",
-  alternates: { canonical: "/news/events" },
-};
+export const metadata: Metadata = publicMetadata({title: "교회 일정", description: "대광교회의 예배·교육·공동체 행사 일정을 확인하세요. 각 일정에서 날짜와 장소, 행사 안내를 살펴보실 수 있습니다.", path: "/news/events"});
 
 type Props = { searchParams: Promise<{ q?: string }> };
 

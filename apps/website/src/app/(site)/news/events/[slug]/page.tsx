@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -10,11 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const event = await getPublishedEventBySlug(slug);
   if (!event) return { title: "교회 일정" };
-  return {
-    title: event.title,
-    description: getEventDescription(event.description).replace(/\s+/g, " ").slice(0, 160) || `${event.startsAt.toLocaleDateString("ko-KR")} 교회 일정`,
-    alternates: { canonical: `/news/events/${event.slug}` },
-  };
+  return publicMetadata({title:event.title,description:getEventDescription(event.description).replace(/\s+/g, " ").slice(0, 160) || `${event.startsAt.toLocaleDateString("ko-KR")} 교회 일정`,path:"/news/events/"+encodeURIComponent(event.slug)});
 }
 
 export default async function EventPage({ params }: Props) {

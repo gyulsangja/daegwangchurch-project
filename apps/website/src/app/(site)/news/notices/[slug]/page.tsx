@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -11,11 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const notice = await getPublishedNoticeBySlug(slug);
   if (!notice) return { title: "공지사항" };
-  return {
-    title: notice.title,
-    description: getNoticeBody(notice.content).replace(/\s+/g, " ").slice(0, 160),
-    alternates: { canonical: `/news/notices/${notice.slug}` },
-  };
+  return publicMetadata({title:notice.title,description:getNoticeBody(notice.content).replace(/\s+/g, " ").slice(0, 160),path:"/news/notices/"+encodeURIComponent(notice.slug)});
 }
 
 export default async function NoticePage({ params }: Props) {

@@ -7,7 +7,8 @@ import { ContentShell } from "../site/content-shell";
 import { PageHero } from "../site/page-hero";
 import { MediaPlaceholder } from "./media-placeholder";
 import type { WorshipContentType } from "@daegwang/database/generated/client";
-import { getWorshipArchive, type WorshipArchiveSearch } from "@daegwang/server/features/worship/queries";
+import {readPublicArchive} from "@/lib/public-archive";
+import type { WorshipArchiveSearch } from "@daegwang/server/features/worship/queries";
 import { ArchivePagination } from '@daegwang/web-ui/components/ui/archive-pagination';
 
 type WorshipListPageProps = {
@@ -20,7 +21,7 @@ type WorshipListPageProps = {
 };
 
 export async function WorshipListPage({ eyebrow, title, description, category, type, query = {} }: WorshipListPageProps) {
-  const archive = await getWorshipArchive(query, type);
+  const archive = await readPublicArchive(type,query.q??"",query.month??"",query.page);
   const databaseItems = archive.items;
   const items = databaseItems.map((item) => ({
         slug: item.slug,

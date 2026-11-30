@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
@@ -12,11 +13,7 @@ import { getPublicStorageUrl } from "@daegwang/web-ui/lib/storage/public-url";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "섬기는 사람들",
-  description: "대광교회 담임목사와 교역자, 장로 등 교회를 섬기는 분들의 이름·직분과 소개를 확인하세요.",
-  alternates: { canonical: "/about/people" },
-};
+export const metadata: Metadata = publicMetadata({title: "섬기는 사람들", description: "대광교회 담임목사와 교역자, 장로 등 교회를 섬기는 분들의 이름·직분과 소개를 확인하세요.", path: "/about/people"});
 
 function ProfileImage({ name, position, image }: { name: string; position: string; image: { bucket: string; objectPath: string; altText: string | null } | null }) {
   if (image) return <Image src={getPublicStorageUrl(image.bucket, image.objectPath)} alt={image.altText ?? `${name} ${position}`} width={800} height={1000} className="aspect-[4/5] h-full w-full object-cover" />;

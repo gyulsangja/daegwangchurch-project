@@ -1,3 +1,4 @@
+import { SharePage } from "./share-page";
 import Chip from "@mui/material/Chip";
 import { ArrowLeft, CalendarDays, Clock3, MapPin, UsersRound } from "lucide-react";
 import Link from "next/link";
@@ -31,6 +32,7 @@ export function EventDetailPage({ event }: { event: EventDetail }) {
         </header>
         <div className="whitespace-pre-wrap py-10 text-lg leading-9 text-text-secondary">{event.description || "추가 설명이 등록되지 않았습니다. 위 날짜·장소를 확인하고 참여 방법은 교회에 문의해 주세요."}</div>
       </article>
+    <SharePage/>
     </ContentShell>
   );
 }

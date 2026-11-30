@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Download, Smartphone } from 'lucide-react';
@@ -5,7 +6,7 @@ import { Button } from '@daegwang/web-ui/components/ui/button';
 import { ContentShell } from '../../../components/site/content-shell';
 import { androidDownloadUrl } from '../../../lib/app-download';
 
-export const metadata: Metadata = { title: '앱 다운로드·아이폰 이용 안내', description: '대광교회 Android 테스트용 APK 다운로드·업데이트와 아이폰 홈 화면 추가 방법을 안내합니다. 말씀·주보·교회 소식을 휴대폰에서 이용하세요.', alternates: { canonical: '/app' } };
+export const metadata: Metadata = publicMetadata({title: '앱 다운로드·아이폰 이용 안내', description: '대광교회 Android 테스트용 APK 다운로드·업데이트와 아이폰 홈 화면 추가 방법을 안내합니다. 말씀·주보·교회 소식을 휴대폰에서 이용하세요.', path: '/app'});
 export default function AppDownloadPage() {
   return <ContentShell narrow>
     <header><p className="church-eyebrow">대광교회와 함께하는 일상</p><h1 className="mt-3 text-3xl font-bold leading-snug">휴대폰에서 만나는<br />말씀과 교회 소식</h1><p className="mt-4 leading-7 text-text-secondary">Android는 테스트용 앱을 설치하고, 아이폰은 교인 웹앱을 홈 화면에 추가해 이용하실 수 있습니다.</p></header>

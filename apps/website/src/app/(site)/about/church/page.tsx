@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { BookOpen, Church, HeartHandshake } from "lucide-react";
 
@@ -6,11 +7,7 @@ import { PageHero } from "../../../../components/site/page-hero";
 import { getChurchPageContent } from "@daegwang/server/features/pages/queries";
 import { FaithPanel } from '../../../../components/site/faith-panel';
 
-export const metadata: Metadata = {
-  title: "교회소개",
-  description: "서울 금천구 독산동 대한예수교장로회(고신) 대광교회의 시작과 신앙, 예배와 공동체를 소개합니다.",
-  alternates: { canonical: "/about/church" },
-};
+export const metadata: Metadata = publicMetadata({title: "교회소개", description: "서울 금천구 독산동 대한예수교장로회(고신) 대광교회의 시작과 신앙, 예배와 공동체를 소개합니다.", path: "/about/church"});
 
 const icons = [BookOpen, Church, HeartHandshake];
 

@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { ArrowRight, Church, HeartHandshake, MapPin, UsersRound } from "lucide-react";
 import Link from "next/link";
@@ -8,11 +9,7 @@ import { Button } from "@daegwang/web-ui/components/ui/button";
 import { getSiteSettings } from '@daegwang/server/features/settings/queries';
 import { getPublicSchedules } from '@daegwang/server/features/schedules/queries';
 
-export const metadata: Metadata = {
-  title: "처음 방문하는 분을 위한 새가족 안내",
-  description: "서울 금천구 독산동 대광교회 첫 방문 안내입니다. 예배시간·위치·교회학교와 청년부, 새가족 등록 문의 방법을 확인하세요.",
-  alternates: { canonical: "/newcomer/guide" },
-};
+export const metadata: Metadata = publicMetadata({title: "처음 방문하는 분을 위한 새가족 안내", description: "서울 금천구 독산동 대광교회 첫 방문 안내입니다. 예배시간·위치·교회학교와 청년부, 새가족 등록 문의 방법을 확인하세요.", path: "/newcomer/guide"});
 
 const guideSteps = [
   {

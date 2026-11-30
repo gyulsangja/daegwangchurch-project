@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const album = await getPublishedAlbumBySlug(slug);
   if (!album) return { title: "행사앨범" };
-  return { title: album.title, description: album.description ?? `${album.eventDate.toLocaleDateString("ko-KR")} 행사앨범`, alternates: { canonical: `/news/albums/${album.slug}` } };
+  return publicMetadata({title:album.title,description:album.description ?? `${album.eventDate.toLocaleDateString("ko-KR")} 행사앨범`,path:"/news/albums/"+encodeURIComponent(album.slug),image:album.images[0] ? getPublicStorageUrl(album.images[0].media.bucket,album.images[0].media.objectPath) : undefined});
 }
 
 export default async function AlbumPage({ params }: Props) {

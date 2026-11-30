@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { Clock3, MapPin } from "lucide-react";
 import Link from "next/link";
@@ -7,11 +8,7 @@ import { PageHero } from "../../../../components/site/page-hero";
 import { Button } from "@daegwang/web-ui/components/ui/button";
 import { getPublicSchedules } from "@daegwang/server/features/schedules/queries";
 
-export const metadata: Metadata = {
-  title: "예배시간·장소 안내",
-  description: "대광교회 주일 오전·오후예배, 수요기도회와 교회학교의 예배시간·장소를 확인하세요. 처음 방문하는 분을 위한 교통편과 새가족 안내도 제공합니다.",
-  alternates: { canonical: "/about/worship-info" },
-};
+export const metadata: Metadata = publicMetadata({title: "예배시간·장소 안내", description: "대광교회 주일 오전·오후예배, 수요기도회와 교회학교의 예배시간·장소를 확인하세요. 처음 방문하는 분을 위한 교통편과 새가족 안내도 제공합니다.", path: "/about/worship-info"});
 
 export const dynamic = "force-dynamic";
 

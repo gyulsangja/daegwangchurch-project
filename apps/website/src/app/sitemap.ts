@@ -1,3 +1,4 @@
+import {publishedNoticeWhere} from "@daegwang/server/features/notices/public-policy";
 import type { MetadataRoute } from "next";
 import { getSiteSettings } from "@daegwang/server/features/settings/queries";
 import { getPrisma } from "@daegwang/database/prisma";
@@ -17,30 +18,25 @@ type DynamicEntry = { path: string; updatedAt: Date };
 
 async function getDynamicEntries(): Promise<DynamicEntry[]> {
   if (!hasDatabaseConfig()) return [];
-  try {
-    const prisma = getPrisma();
-    const now = new Date();
-    const published = { status: "PUBLISHED" as const, deletedAt: null, OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] };
-    const [worship, notices, bulletins, events, albums, ministries] = await Promise.all([
-      prisma.worshipContent.findMany({ where: published, select: { slug: true, updatedAt: true } }),
-      prisma.notice.findMany({ where: { ...published, AND: [{ OR: [{ publishStartsAt: null }, { publishStartsAt: { lte: now } }] }, { OR: [{ publishEndsAt: null }, { publishEndsAt: { gte: now } }] }] }, select: { slug: true, updatedAt: true } }),
-      prisma.bulletin.findMany({ where: published, select: { slug: true, updatedAt: true } }),
-      prisma.event.findMany({ where: published, select: { slug: true, updatedAt: true } }),
-      prisma.album.findMany({ where: published, select: { slug: true, updatedAt: true } }),
-      prisma.ministry.findMany({ where: published, select: { slug: true, updatedAt: true } }),
-    ]);
-    return [
-      ...worship.map((item) => ({ path: `/worship/videos/${item.slug}`, updatedAt: item.updatedAt })),
-      ...notices.map((item) => ({ path: `/news/notices/${item.slug}`, updatedAt: item.updatedAt })),
-      ...bulletins.map((item) => ({ path: `/news/bulletins/${item.slug}`, updatedAt: item.updatedAt })),
-      ...events.map((item) => ({ path: `/news/events/${item.slug}`, updatedAt: item.updatedAt })),
-      ...albums.map((item) => ({ path: `/news/albums/${item.slug}`, updatedAt: item.updatedAt })),
-      ...ministries.map((item) => ({ path: `/ministries/${item.slug}`, updatedAt: item.updatedAt })),
-    ];
-  } catch (error) {
-    if ((error as { code?: string }).code !== "EACCES") console.error("Failed to build dynamic sitemap", error);
-    return [];
-  }
+  const prisma = getPrisma();
+  const now = new Date();
+  const published = { status: "PUBLISHED" as const, deletedAt: null, OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] };
+  const [worship, notices, bulletins, events, albums, ministries] = await Promise.all([
+    prisma.worshipContent.findMany({ where: published, select: { slug: true, updatedAt: true } }),
+    prisma.notice.findMany({ where: publishedNoticeWhere(now), select: { slug: true, updatedAt: true } }),
+    prisma.bulletin.findMany({ where: published, select: { slug: true, updatedAt: true } }),
+    prisma.event.findMany({ where: published, select: { slug: true, updatedAt: true } }),
+    prisma.album.findMany({ where: published, select: { slug: true, updatedAt: true } }),
+    prisma.ministry.findMany({ where: published, select: { slug: true, updatedAt: true } }),
+  ]);
+  return [
+    ...worship.map((item) => ({ path: `/worship/videos/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+    ...notices.map((item) => ({ path: `/news/notices/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+    ...bulletins.map((item) => ({ path: `/news/bulletins/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+    ...events.map((item) => ({ path: `/news/events/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+    ...albums.map((item) => ({ path: `/news/albums/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+    ...ministries.map((item) => ({ path: `/ministries/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+  ];
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

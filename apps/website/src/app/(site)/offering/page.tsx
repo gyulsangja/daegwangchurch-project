@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSiteSettings } from '@daegwang/server/features/settings/queries';
@@ -6,7 +7,7 @@ import { ContentShell } from '../../../components/site/content-shell';
 import { PageHero } from '../../../components/site/page-hero';
 import { OfferingAccountCard } from '../../../components/content/offering-account';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: '헌금 안내', description: '대광교회가 공개한 헌금 은행·계좌번호·예금주와 문의 연락처를 확인하세요.', alternates: { canonical: '/offering' } };
+export const metadata: Metadata = publicMetadata({title: '헌금 안내', description: '대광교회가 공개한 헌금 은행·계좌번호·예금주와 문의 연락처를 확인하세요.', path: '/offering'});
 export default async function OfferingPage() {
   const settings = await getSiteSettings(); const account = readOfferingAccount(settings);
   return <><PageHero eyebrow="교회소개" title="헌금 안내" description="감사와 기도로 드리는 헌금 계좌를 안내합니다. 은행·계좌번호·예금주를 확인해 주세요." /><ContentShell narrow><div className="mx-auto max-w-xl">

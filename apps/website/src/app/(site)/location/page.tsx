@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import { Bus, Car, MapPin, Navigation } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,11 +10,7 @@ import { getSiteSettings } from "@daegwang/server/features/settings/queries";
 import { publicEnv } from "@daegwang/config/env";
 import { mapEmbedUrl } from '@daegwang/contracts/features/church/links';
 
-export const metadata: Metadata = {
-  title: "찾아오시는 길",
-  description: "서울 금천구 독산로 299 대광교회의 위치와 대중교통을 안내합니다. 구로디지털단지역에서 버스로 환승하여 독산동남문시장 정류장을 이용하세요.",
-  alternates: { canonical: "/location" },
-};
+export const metadata: Metadata = publicMetadata({title: "찾아오시는 길", description: "서울 금천구 독산로 299 대광교회의 위치와 대중교통을 안내합니다. 구로디지털단지역에서 버스로 환승하여 독산동남문시장 정류장을 이용하세요.", path: "/location"});
 
 export const dynamic = "force-dynamic";
 

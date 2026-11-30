@@ -1,3 +1,4 @@
+import { SharePage } from "./share-page";
 import Chip from "@mui/material/Chip";
 import { ArrowLeft, CalendarDays, Download, ExternalLink, Paperclip, Pin } from "lucide-react";
 import Link from "next/link";
@@ -49,6 +50,7 @@ export function NoticeDetailPage({ notice }: { notice: NoticeDetail }) {
           </section>
         ) : null}
       </article>
+    <SharePage/>
     </ContentShell>
   );
 }

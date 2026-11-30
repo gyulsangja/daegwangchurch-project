@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { CalendarDays, Clock3, MapPin, UsersRound } from "lucide-react";
 import Image from "next/image";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const fallback = ministryData[slug as MinistrySlug];
   const name = ministry?.name ?? fallback?.name;
   const description = ministry?.introduction ?? fallback?.description;
-  return name ? { title: name, description, alternates: { canonical: `/ministries/${slug}` } } : { title: "교회학교와 사역" };
+  return name ? publicMetadata({title:name,description,path:"/ministries/"+encodeURIComponent(slug)}) : { title: "교회학교와 사역" };
 }
 
 export const dynamic = "force-dynamic";

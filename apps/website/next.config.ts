@@ -1,7 +1,10 @@
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 import type { NextConfig } from "next";
 import {legacyManagementPaths} from '@daegwang/contracts/management-routes';
 
 const nextConfig: NextConfig = {
+  // Add Korean link-preview crawlers while preserving the installed Next.js defaults.
+  htmlLimitedBots: new RegExp(HTML_LIMITED_BOT_UA_RE.source + "|KAKAOTALK|kakaoscrap|Daumoa", "i"),
   transpilePackages: ['@daegwang/contracts', '@daegwang/database', '@daegwang/server', '@daegwang/config', '@daegwang/web-ui', '@daegwang/design-tokens'],
   async rewrites() {
     return {beforeFiles:[],afterFiles:[],fallback:[{source:'/mobile/:path*',destination:'/mobile/index.html'}]};

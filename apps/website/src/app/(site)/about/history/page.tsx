@@ -1,14 +1,11 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 
 import { ContentShell, SectionTitle } from "../../../../components/site/content-shell";
 import { PageHero } from "../../../../components/site/page-hero";
 import { getPublicHistoryItems } from "@daegwang/server/features/history/queries";
 
-export const metadata: Metadata = {
-  title: "교회연혁",
-  description: "1988년 5월 1일 독산동에서 시작된 대광교회의 첫 예배와 연도별 주요 연혁을 소개합니다.",
-  alternates: { canonical: "/about/history" },
-};
+export const metadata: Metadata = publicMetadata({title: "교회연혁", description: "1988년 5월 1일 독산동에서 시작된 대광교회의 첫 예배와 연도별 주요 연혁을 소개합니다.", path: "/about/history"});
 
 export const dynamic = "force-dynamic";
 

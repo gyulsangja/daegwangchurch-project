@@ -1,3 +1,4 @@
+import { SharePage } from "./share-page";
 import Chip from "@mui/material/Chip";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +29,7 @@ export function BulletinDetailPage({ bulletin }: { bulletin: BulletinDetail }) {
         </header>
         <BulletinViewer title={bulletin.title} pdfName={bulletin.pdfName} pdfUrl={bulletin.pdfUrl} />
       </article>
+    <SharePage/>
     </ContentShell>
   );
 }

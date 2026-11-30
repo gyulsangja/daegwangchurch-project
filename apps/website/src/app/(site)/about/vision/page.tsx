@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import type { Metadata } from "next";
 import { BookOpenText, HeartHandshake, Sprout } from "lucide-react";
 
@@ -5,11 +6,7 @@ import { ContentShell, SectionTitle } from "../../../../components/site/content-
 import { PageHero } from "../../../../components/site/page-hero";
 import { getVisionPageContent } from "@daegwang/server/features/pages/queries";
 
-export const metadata: Metadata = {
-  title: "비전과 사명",
-  description: "대광교회가 고백하는 예배의 가치와 신앙의 방향을 소개합니다. 말씀과 기도, 세대와 공동체, 지역과 이웃을 향한 비전을 살펴보세요.",
-  alternates: { canonical: "/about/vision" },
-};
+export const metadata: Metadata = publicMetadata({title: "비전과 사명", description: "대광교회가 고백하는 예배의 가치와 신앙의 방향을 소개합니다. 말씀과 기도, 세대와 공동체, 지역과 이웃을 향한 비전을 살펴보세요.", path: "/about/vision"});
 
 export const dynamic = "force-dynamic";
 

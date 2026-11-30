@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata";
 import {Suspense,cache} from 'react';
 import {PageLoading} from '../../components/site/page-loading';
 import Image from 'next/image';
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const title = `${settings.siteName} | 서울 금천구 독산동 · 예배와 말씀`;
   const description = `서울 금천구 독산동 대한예수교장로회 ${settings.siteName} 공식 홈페이지입니다. 예배시간, 오시는 길, 주일 설교, 첫시간 주님께 묵상, 주보와 새가족 안내를 확인하세요.`;
-  return { title: { absolute: title }, description, alternates: { canonical: '/' }, openGraph: { type: 'website', locale: 'ko_KR', siteName: settings.siteName, title, description, url: '/' }, twitter: { card: 'summary', title, description } };
+  return { ...publicMetadata({title,description,path:"/"}), title:{absolute:title} };
 }
 
 function More({ href, children }: { href: string; children: React.ReactNode }) {

@@ -1,3 +1,5 @@
+import { publicMetadata } from "@/lib/public-metadata";
+import { SharePage } from "@/components/content/share-page";
 import type { Metadata } from "next";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
@@ -9,6 +11,8 @@ import { Button } from "@daegwang/web-ui/components/ui/button";
 import { getPublishedWorshipContentBySlug } from "@daegwang/server/features/worship/queries";
 import { worshipTypeLabels } from "@daegwang/contracts/features/worship/schema";
 
+const worshipLists = {FIRST_HOUR:"/worship/first-hour",SUNDAY_MORNING:"/worship/sunday-morning",SUNDAY_AFTERNOON:"/worship/sunday-afternoon",WEDNESDAY:"/worship/wednesday",SPECIAL:"/worship/special",PRAISE:"/worship/praise"} as const;
+
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -16,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const databaseItem = await getPublishedWorshipContentBySlug(slug);
   if (!databaseItem) return { title: "예배 영상", robots: { index: false } };
   const description = databaseItem.summary || databaseItem.description || [databaseItem.contentDate.toISOString().slice(0, 10), `대광교회 ${worshipTypeLabels[databaseItem.type]}`, databaseItem.title, databaseItem.scripture, databaseItem.preacher].filter(Boolean).join(' · ');
-  return { title: databaseItem.title, description, alternates: { canonical: `/worship/videos/${databaseItem.slug}` } };
+  return publicMetadata({title:databaseItem.title,description,path:"/worship/videos/"+encodeURIComponent(databaseItem.slug),image:databaseItem.thumbnailUrl || "https://i.ytimg.com/vi/"+databaseItem.youtubeVideoId+"/hqdefault.jpg"});
 }
 
 export default async function WorshipDetailPage({ params }: Props) {
@@ -36,7 +40,7 @@ export default async function WorshipDetailPage({ params }: Props) {
 
   return (
     <ContentShell narrow>
-      <Link href="/worship/sunday-morning" className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full font-bold text-text-secondary hover:text-primary-700">
+      <Link href={worshipLists[databaseItem.type]} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full font-bold text-text-secondary hover:text-primary-700">
         <ArrowLeft aria-hidden="true" className="size-4" /> 예배 목록
       </Link>
       <p className="mt-8 text-sm font-bold text-primary-700">{item.category} · {item.date}</p>
@@ -53,6 +57,7 @@ export default async function WorshipDetailPage({ params }: Props) {
         <p className="mt-4 whitespace-pre-line leading-8 text-text-secondary">{item.summary}</p>
       </section> : null}
       <div className="flex flex-wrap gap-3 border-t border-border pt-7">
+        <SharePage/>
         <Button asChild><a href={item.youtubeUrl} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" className="size-4" /> YouTube에서 보기</a></Button>
       </div>
     </ContentShell>

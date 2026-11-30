@@ -1,3 +1,4 @@
+import { SharePage } from "./share-page";
 import Chip from "@mui/material/Chip";
 import { ArrowLeft, CalendarDays, Images } from "lucide-react";
 import Link from "next/link";
@@ -26,6 +27,7 @@ export function AlbumDetailPage({ album }: { album: AlbumDetail }) {
         </header>
         <div className="py-10"><AlbumGallery images={album.images} /></div>
       </article>
+    <SharePage/>
     </ContentShell>
   );
 }
