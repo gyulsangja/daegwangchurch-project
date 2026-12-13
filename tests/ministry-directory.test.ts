@@ -355,3 +355,17 @@ test('care needs explicit permission; attendance duplicates and service overlaps
   d.records.add(admin,m,{...activity,date:'2026-07-01'});
   assert.throws(()=>d.records.add(admin,'other-member',attendance),code('NOT_FOUND'));
 });
+
+test('personal family links identify the right spouse and reverse aunt and nephew labels',()=>{
+ const d=make();
+ const [a,b,c,other]=['A','B','C','D'].map(name=>d.create(admin,{...input,name}).id);
+ const households=[[a,other],[b],[c]].map((ids,i)=>d.families.create(admin,{name:String(i),representativeId:null,members:ids.map(memberId=>({memberId,relationship:'가구원'}))}).id);
+ const link={sourceId:households[0],targetId:households[1],sourceVersion:1,targetVersion:1,sourceMemberId:a,targetMemberId:b,relationship:'AUNT'};
+ assert.throws(()=>d.families.link(admin,{...link,targetMemberId:c}),code('INVALID'));
+ d.families.link(admin,link);
+ d.families.link(admin,{...link,sourceVersion:2,targetId:households[2],targetMemberId:c,relationship:'SIBLING',siblingKind:'남매'});
+ assert.deepEqual(d.detail(admin,a).family?.relatives.map(r=>r.relationship),['조카','남매']);
+ assert.equal(d.detail(admin,b).family?.relatives[0].relationship,'이모');
+ assert.equal(d.detail(admin,c).family?.relatives[0].relationship,'남매');
+ assert.deepEqual(d.detail(admin,other).family?.relatives,[]);
+});

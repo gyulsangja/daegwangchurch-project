@@ -8,7 +8,7 @@ import { memberInputSchema, memberSearchSchema, memberUpdateSchema, type MemberI
 
 export type Actor = { id: string; churchId: string; role: 'ADMIN' | 'OFFICE' | 'LEADER' | 'CONTENT' | 'COUNCIL'; organizationIds: string[]; scopeYear?: number; canPrint?:boolean; canDelete?:boolean; permissions?: ('CARE')[] };
 export type Organization = { id: string; churchId: string; name: string; parentId: string | null };
-export type Family = { id: string; churchId: string; name: string; version:number; representativeId:string|null; archived:boolean; links?:{targetId:string;relationship:'PARENT'|'SIBLING'|'RELATIVE'|'OTHER';note:string}[]; members: { memberId: string; relationship: string }[] };
+export type Family = { id: string; churchId: string; name: string; version:number; representativeId:string|null; archived:boolean; links?:{targetId:string;relationship:'PARENT'|'SIBLING'|'AUNT'|'RELATIVE'|'OTHER';note:string;sourceMemberId?:string;targetMemberId?:string;siblingKind?:'형제'|'자매'|'남매'}[]; members: { memberId: string; relationship: string }[] };
 export type Member = MemberInput & { id: string; churchId: string; version: number; createdAt: string; updatedAt: string };
 export type Audit = { id: string; churchId: string; actorId: string; memberId: string; action: 'CREATE' | 'UPDATE' | 'READ'; fields: string[]; at: string };
 export type Church = { id: string; name: string; statuses: { code: string; label: string }[]; positions: { code: string; label: string }[] };
@@ -96,7 +96,18 @@ export function createDirectory(initial: DirectoryState, id: () => string, now =
       const family = state.families.find(f => f.churchId === actor.churchId && !f.archived && f.members.some(m => m.memberId === memberId));
       return {
         ...basic, annualHistory: years.memberHistory(actor, memberId), privateProfile: { phone: member.phone, address: member.address, photo: member.photo ?? '' },
-        family: family ? { id:family.id, name: family.name, members: family.members.flatMap(link => { const related = state.members.find(m => m.id === link.memberId && m.churchId === actor.churchId); return related ? [{ id: related.id, name: related.name, relationship: link.relationship }] : []; }) } : null,
+        family: family ? { id:family.id, name: family.name,
+          relatives:state.families.filter(f=>f.churchId===actor.churchId&&!f.archived).flatMap(source=>
+            (source.links??[]).flatMap(link=>{
+              const forward=source.id===family.id&&link.sourceMemberId===memberId;
+              if(!forward && !(link.targetId===family.id&&link.targetMemberId===memberId))return [];
+              const target=state.families.find(f=>f.churchId===actor.churchId&&!f.archived&&f.id===link.targetId);
+              if(!target?.members.some(m=>m.memberId===link.targetMemberId)||!source.members.some(m=>m.memberId===link.sourceMemberId))return [];
+              const other=state.members.find(m=>m.churchId===actor.churchId&&m.id===(forward?link.targetMemberId:link.sourceMemberId));
+              const relationship=link.siblingKind??{PARENT:forward?'자녀':'부모',SIBLING:'형제자매',AUNT:forward?'조카':'이모',RELATIVE:'친족',OTHER:'기타'}[link.relationship];
+              return other?[{id:other.id,name:other.name,relationship}]:[];
+            })),
+          members: family.members.flatMap(link => { const related = state.members.find(m => m.id === link.memberId && m.churchId === actor.churchId); return related ? [{ id: related.id, name: related.name, relationship: link.relationship }] : []; }) } : null,
         history: structuredClone(state.audits.filter(a => a.churchId === actor.churchId && a.memberId === memberId && a.action !== 'READ').slice(-30).reverse()),
       };
     },
