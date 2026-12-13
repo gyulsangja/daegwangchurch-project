@@ -51,11 +51,6 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
     if(window.location.pathname!==href)window.history.pushState(null,'',href);
     showTab(next);
   }
-  useEffect(()=>{
-    const restore=()=>{showTab(financeTab(window.location.pathname)??'overview');setMenuOpen(false);setEditing(null);setClosingOpen(false);setReview(null);};
-    window.addEventListener('popstate',restore);
-    return ()=>window.removeEventListener('popstate',restore);
-  },[]);
   const [period, setPeriod] = useState<Period | null>(null);
   const [closeLevel,setCloseLevel]=useState<'month'|'year'>('month');
   const [closingOpen, setClosingOpen] = useState(false);
@@ -77,7 +72,12 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
   const [entryKind,setEntryKind]=useState('ALL');
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(0);
-  const loadedKey=useRef(initialData?String(initialData.year):'');
+  useEffect(()=>{
+    const restore=()=>{showTab(financeTab(window.location.pathname)??'overview');setMenuOpen(false);setEditing(null);setClosingOpen(false);setReview(null);};
+    window.addEventListener('popstate',restore);
+    return ()=>window.removeEventListener('popstate',restore);
+  },[]);
+  const [loadedKey,setLoadedKey]=useState(initialData?String(initialData.year):'');
   const initialYear=useRef(initialData?.year??(initialError?year:undefined));
   const lock = useRef(false);
   const pending = useRef<{ signature: string; id: string } | null>(null);
@@ -91,7 +91,7 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
         const response = await fetch(`/api/v1/finance?year=${year}${periodQuery}`, { cache: 'no-store', signal: controller.signal });
         const value = await response.json();
         if (!response.ok) throw new Error(value.message);
-        if (!controller.signal.aborted) { loadedKey.current=String(year)+periodQuery; setData(value); }
+        if (!controller.signal.aborted) { setLoadedKey(String(year)+periodQuery); setData(value); }
       } catch (cause) {
         if (!controller.signal.aborted) { setData(null); setError(cause instanceof Error ? cause.message : '재정 자료를 불러오지 못했습니다.'); }
       } finally { if (!controller.signal.aborted) setLoading(false); }
@@ -133,7 +133,19 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
   const accountName = (id: string | null) => indexes.accounts.get(id??'') ?? '';
   const categoryName = (id: string | null) => indexes.categories.get(id??'') ?? '계좌 이체';
   const partyName = (entry: FinanceEntry) => (indexes.members.get(entry.memberId??'') ?? entry.party) || '무명';
-  const filtered = activeTab!=='entries'||editing?[]:data?.entries.filter(entry => (accountFilter==='ALL'||entry.accountId===accountFilter||entry.destinationId===accountFilter) && (entryKind==='ALL'||entry.kind===entryKind) && (status === 'ALL' || entry.status === status) && (!query.trim() || `${entry.date} ${partyName(entry)} ${entry.memo} ${categoryName(entry.categoryId)} ${entry.receipt}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))) ?? [];
+  const search = query.trim().toLocaleLowerCase();
+  const filtered = useMemo(() => {
+    if (activeTab !== 'entries' || editing || !data) return [];
+    return data.entries.filter(entry => {
+      if (accountFilter !== 'ALL' && entry.accountId !== accountFilter && entry.destinationId !== accountFilter) return false;
+      if (entryKind !== 'ALL' && entry.kind !== entryKind) return false;
+      if (status !== 'ALL' && entry.status !== status) return false;
+      if (!search) return true;
+      const party = (indexes.members.get(entry.memberId ?? '') ?? entry.party) || '무명';
+      const category = indexes.categories.get(entry.categoryId ?? '') ?? '계좌 이체';
+      return `${entry.date} ${party} ${entry.memo} ${category} ${entry.receipt}`.toLocaleLowerCase().includes(search);
+    });
+  }, [activeTab, editing, data, accountFilter, entryKind, status, search, indexes]);
   function download(rows: (string | number)[][], name: string) {
     const url = URL.createObjectURL(new Blob([financeCsv(rows)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = `${periodLabel}-${name}.csv`; link.click();
@@ -172,7 +184,7 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
     {error && <div className="finance-error" role="alert"><p>{error}</p><button className="button" disabled={busy} onClick={() => setReload(value => value + 1)}>새로고침</button> <a href={'/login?next='+encodeURIComponent(financeHref(tab,customHost))}>다시 로그인</a></div>}
     {data && !visibleTabs.some(item=>item.id===activeTab) && <p role="alert">이 메뉴를 열람할 재정 권한이 없습니다.</p>}
     {notice&&<p role="status">{notice}</p>}
-    {data && loadedKey.current===String(year)+periodQuery && <>
+    {data && loadedKey===String(year)+periodQuery && <>
       {data.role && !data.version && <div className="panel detail-body"><h2>{year}년 장부를 시작하세요</h2><p>재정 책임자가 회계연도를 개설하고 입출금 계좌의 기초잔액을 입력하면 기록할 수 있습니다.</p>{manager && <form onSubmit={e => formAction(e, f => ({ action: 'YEAR_CREATE', carry: f.get('carry') === 'on' }))}><label className="check"><input type="checkbox" name="carry" defaultChecked={data.years.includes(year-1)}/>전년도 마감 잔액·항목·예산을 이어받기</label><button className="button primary" disabled={busy}>회계연도 개설</button></form>}</div>}
       {writer && !editing && (activeTab==='overview' || activeTab==='entries') && <section className="finance-entry-start panel">
         <h2>거래 입력</h2>

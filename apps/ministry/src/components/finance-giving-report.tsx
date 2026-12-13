@@ -52,10 +52,15 @@ export function GivingReport({data,period,download}:{data:FinanceSnapshot;period
       (!positions.length||positions.includes(a?.position??''))&&(!groups.length||a?.organizations.some(id=>groups.includes(id)));
   }),[entries,categories,types,assignments,positions,groups]);
   const query=normalized(term);
-  const donors=useMemo(()=>Array.from(new Map(scoped.map(r=>[r.key,{id:r.key,label:r.name+' · '+r.kind+(r.e.memberId?' '+r.e.memberId.slice(-6):'')}])).values())
-    .filter(d=>normalized(d.label).includes(query)).sort((a,b)=>a.label.localeCompare(b.label,'ko')),[scoped,query]);
+  const allDonors=useMemo(()=>Array.from(new Map(scoped.map(r=>[r.key,{id:r.key,label:r.name+' · '+r.kind+(r.e.memberId?' '+r.e.memberId.slice(-6):'')}])).values())
+    .sort((a,b)=>a.label.localeCompare(b.label,'ko')),[scoped]);
+  const donors=useMemo(()=>query?allDonors.filter(d=>normalized(d.label).includes(query)):allDonors,[allDonors,query]);
   const matched=useMemo(()=>new Set(donors.map(d=>d.id)),[donors]);
-  const rows=useMemo(()=>scoped.filter(r=>matched.has(r.key)&&(!names.length||names.includes(r.key))),[scoped,matched,names]);
+  const rows=useMemo(()=>{
+    if(!query&&!names.length)return scoped;
+    const selected=new Set(names);
+    return scoped.filter(r=>matched.has(r.key)&&(!selected.size||selected.has(r.key)));
+  },[scoped,matched,names,query]);
   const summaries=useMemo(()=>{const sums=new Map<string,number>();for(const r of rows)sums.set(r.category,(sums.get(r.category)??0)+r.e.amount);return sums;},[rows]);
   const total=Array.from(summaries.values()).reduce((sum,n)=>sum+n,0);
   const last=Math.max(0,Math.ceil(rows.length/pageSize)-1),current=Math.min(last,page);

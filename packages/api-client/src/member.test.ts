@@ -30,7 +30,7 @@ test('account deletion requires a valid acceptance response and gives specific e
   }) as typeof fetch);
   await client.deleteAccount('fixture', 'deletion-v2');
   body = {}; await assert.rejects(client.deleteAccount('fixture', 'deletion-v2'), (e: unknown) => e instanceof ApiError && e.status === 0);
-  status = 403; await assert.rejects(client.deleteAccount('fixture', 'deletion-v2'), (e: unknown) => e instanceof ApiError && e.message.includes('관리자 계정'));
+  status = 403; await assert.rejects(client.deleteAccount('fixture', 'deletion-v2'), (e: unknown) => e instanceof ApiError && e.status === 403 && e.message.includes('관리·목회 권한 해제'));
   assert.equal(calls, 3);
 });
 test('personal prayer needs content but no title or response; special prayer accepts title only', () => {

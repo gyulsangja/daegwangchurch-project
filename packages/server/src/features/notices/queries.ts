@@ -66,8 +66,8 @@ export async function getPublishedNotices(query = "", take = 30) {
       orderBy: [{ isPinned: "desc" }, { isImportant: "desc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
       take,
     });
-  } catch (error) {
-    console.error("Failed to load published notices", error);
+  } catch {
+    console.error("Failed to load published notices");
     return [];
   }
 }
@@ -79,8 +79,8 @@ async function readgetPublishedNoticeBySlug(slug: string) {
       where: { slug: decodeNoticeSlug(slug), ...publishedNoticeWhere(new Date()) },
       include: { attachments: { where: { media: { visibility: 'PUBLIC', deletedAt: null } }, include: { media: true }, orderBy: { sortOrder: "asc" } } },
     });
-  } catch (error) {
-    console.error("Failed to load published notice", error);
+  } catch {
+    console.error("Failed to load published notice");
     return null;
   }
 }

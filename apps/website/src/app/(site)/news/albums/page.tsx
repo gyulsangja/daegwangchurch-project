@@ -18,7 +18,7 @@ export default async function AlbumsPage({ searchParams }: Props) {
     category: album.category,
     date: album.eventDate.toLocaleDateString("ko-KR"),
     description: album.description ?? "",
-    imageCount: album.images.length,
+    imageCount: album._count.images,
     coverUrl: album.coverImage ? getPublicStorageUrl(album.coverImage.bucket, album.coverImage.objectPath) : "",
   }));
   return <AlbumListPage items={items} query={q} />;

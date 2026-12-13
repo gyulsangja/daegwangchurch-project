@@ -8,10 +8,10 @@ type AlbumRow = {
   eventDate: Date;
   status: keyof typeof albumStatusLabels;
   showOnMain: boolean;
-  coverImage: { bucket: string; objectPath: string; altText: string | null } | null;
-  images: Array<{ id: string }>;
+  coverImage: { bucket: string; objectPath: string } | null;
+  _count: { images: number };
 };
 
 export function AlbumTable({ rows }: { rows: AlbumRow[] }) {
- return <ContentBoard kind="albums" items={rows.map(row => ({ id: row.id, title: row.title, date: row.eventDate.toISOString(), status: row.status, statusLabel: albumStatusLabels[row.status], category: row.category, description: `${row.images.length}장${row.showOnMain ? ' · 홈 노출' : ''}`, image: row.coverImage ? getPublicStorageUrl(row.coverImage.bucket, row.coverImage.objectPath) : undefined, }))} />;
+ return <ContentBoard kind="albums" items={rows.map(row => ({ id: row.id, title: row.title, date: row.eventDate.toISOString(), status: row.status, statusLabel: albumStatusLabels[row.status], category: row.category, description: `${row._count.images}장${row.showOnMain ? ' · 홈 노출' : ''}`, image: row.coverImage ? getPublicStorageUrl(row.coverImage.bucket, row.coverImage.objectPath) : undefined, }))} />;
 }

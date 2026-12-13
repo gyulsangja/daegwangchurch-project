@@ -73,7 +73,7 @@ async function removeStorageObjects(items: Array<{ bucket: string; objectPath: s
   const grouped = Map.groupBy(items, (item) => item.bucket);
   for (const [bucket, objects] of grouped) {
     const { error } = await supabase.storage.from(bucket).remove(objects.map((item) => item.objectPath));
-    if (error) console.error("Failed to remove album images", error);
+    if (error) console.error("Failed to remove album images");
   }
 }
 
@@ -119,8 +119,8 @@ export async function createAlbumAction(_state: AlbumActionState, formData: Form
       createdId = album.id;
       await tx.activityLog.create({ data: { actorId: admin.id, action: "CREATE", entityType: "Album", entityId: album.id, summary: `행사앨범 '${album.title}' 등록` } });
     });
-  } catch (error) {
-    console.error("Failed to create album", error);
+  } catch {
+    console.error("Failed to create album");
     await removeStorageObjects(uploaded.map((item) => ({ bucket: PUBLIC_BUCKET, objectPath: item.objectPath })));
     return { message: "행사앨범을 저장하지 못했습니다. 이미지 형식과 Storage 정책을 확인해 주세요." };
   }
@@ -196,8 +196,8 @@ export async function updateAlbumAction(id: string, _state: AlbumActionState, fo
       await tx.activityLog.create({ data: { actorId: admin.id, action: "UPDATE", entityType: "Album", entityId: id, summary: `행사앨범 '${parsed.data.title}' 수정`, changes: { addedImages: newMediaIds.length, removedImages: removeImages.length } } });
     });
 
-  } catch (error) {
-    console.error("Failed to update album", error);
+  } catch {
+    console.error("Failed to update album");
     await removeStorageObjects(uploaded.map((item) => ({ bucket: PUBLIC_BUCKET, objectPath: item.objectPath })));
     return { message: "행사앨범을 수정하지 못했습니다." };
   }

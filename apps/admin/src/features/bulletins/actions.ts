@@ -108,8 +108,8 @@ export async function createBulletinAction(
         data: { actorId: admin.id, action: "CREATE", entityType: "Bulletin", entityId: bulletin.id, summary: `주보 '${bulletin.title}' 등록` },
       });
     });
-  } catch (error) {
-    console.error("Failed to create bulletin", error);
+  } catch {
+    console.error("Failed to create bulletin");
     if (uploadedPath) {
       const supabase = await createClient();
       await supabase.storage.from(PUBLIC_BUCKET).remove([uploadedPath]);
@@ -176,7 +176,7 @@ export async function updateBulletinAction(
 
     // Replaced PDFs stay referenced by file history; never delete the prior file here.
   } catch (error) {
-    console.error("Failed to update bulletin", error);
+    console.error("Failed to update bulletin");
     if (uploadedPath) {
       const supabase = await createClient();
       await supabase.storage.from(PUBLIC_BUCKET).remove([uploadedPath]);

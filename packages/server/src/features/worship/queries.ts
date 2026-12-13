@@ -48,8 +48,8 @@ export async function getPublishedWorshipContents(type: WorshipContentType, take
   if (!hasDatabaseConfig()) return [];
   try {
     return await createPublicWorshipQueries(getPrisma()).list(type, take);
-  } catch (error) {
-    console.error("Failed to load published worship contents", error);
+  } catch {
+    console.error("Failed to load published worship contents");
     return [];
   }
 }
@@ -58,8 +58,8 @@ async function readgetPublishedWorshipContentBySlug(slug: string) {
   if (!hasDatabaseConfig()) return null;
   try {
     return await createPublicWorshipQueries(getPrisma()).bySlug(slug);
-  } catch (error) {
-    console.error("Failed to load worship content", error);
+  } catch {
+    console.error("Failed to load worship content");
     return null;
   }
 }

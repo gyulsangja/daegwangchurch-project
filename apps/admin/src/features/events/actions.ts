@@ -57,8 +57,8 @@ export async function createEventAction(_state: EventActionState, formData: Form
       createdId = event.id;
       await tx.activityLog.create({ data: { actorId: admin.id, action: "CREATE", entityType: "Event", entityId: event.id, summary: `교회 일정 '${event.title}' 등록` } });
     });
-  } catch (error) {
-    console.error("Failed to create event", error);
+  } catch {
+    console.error("Failed to create event");
     return { message: "일정을 저장하지 못했습니다." };
   }
   revalidateEventPaths();
@@ -96,8 +96,8 @@ export async function updateEventAction(id: string, _state: EventActionState, fo
       });
       await tx.activityLog.create({ data: { actorId: admin.id, action: "UPDATE", entityType: "Event", entityId: event.id, summary: `교회 일정 '${event.title}' 수정`, changes: { previousStatus: current.status, nextStatus: event.status } } });
     });
-  } catch (error) {
-    console.error("Failed to update event", error);
+  } catch {
+    console.error("Failed to update event");
     return { message: "일정을 수정하지 못했습니다. 다른 화면에서 변경되었을 수 있으니 게시물을 다시 열어 확인해 주세요." };
   }
   revalidateEventPaths(slug);

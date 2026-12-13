@@ -10,7 +10,7 @@ export function ReceiptRegister({year,version,save}:Props){
   const basis=view==='summary'?'issue':'ledger';
   useEffect(()=>{
     const controller=new AbortController();
-    setRecords(null);setMessage('');setSelected(null);
+
     fetch('/api/v1/finance?year='+year+'&register='+basis,{signal:controller.signal,cache:'no-store'})
       .then(async response=>{if(!response.ok)throw Error('발급 대장을 불러오지 못했습니다.');return response.json() as Promise<PaperReceipt[]>})
       .then(rows=>{if(!controller.signal.aborted)setRecords(rows)})
@@ -20,10 +20,10 @@ export function ReceiptRegister({year,version,save}:Props){
   const active=records?.filter(r=>!r.voided)??[];
   const sum=(rows:PaperReceipt[])=>rows.reduce((n,r)=>n+r.amount,0);
   return <section className="receipt-register">
-    <div className="finance-actions finance-no-print"><label>자료<select value={view} onChange={e=>{setView(e.target.value);setSelected(null)}}><option value="ledger">발급·취소 이력</option><option value="detail">기부자별 발급명세 작성용</option><option value="summary">연간 발급합계표 작성용</option></select></label>
+    <div className="finance-actions finance-no-print"><label>자료<select value={view} onChange={e=>{if((e.target.value==='summary')!==(view==='summary'))setRecords(null);setView(e.target.value);setSelected(null);if(records)setMessage('')}}><option value="ledger">발급·취소 이력</option><option value="detail">기부자별 발급명세 작성용</option><option value="summary">연간 발급합계표 작성용</option></select></label>
     <button className="button" disabled={!records} onClick={()=>window.print()}>인쇄 / PDF 저장</button></div>
     <h3>{year}년 {view==='summary'?'발급분 · 합계표 작성 자료':view==='detail'?'기부 귀속분 · 기부자별 발급명세':'기부 귀속분 · 발급 대장'}</h3>
-    {message&&<p role="alert">{message} <button onClick={()=>setRetry(retry+1)}>다시 조회</button></p>}
+    {message&&<p role="alert">{message} <button onClick={()=>{setMessage('');setRetry(retry+1)}}>다시 조회</button></p>}
     {!records&&!message&&<p role="status">대장을 불러오는 중…</p>}
     {records && <>{view==='summary'?<>
       <p>발급일 기준 개인 서면 영수증입니다. 취소 건과 전자 발급분은 별도로 대조하세요.</p>

@@ -47,5 +47,5 @@ export function PaperDesk({data,save}:Props){
  <p>가족 공동 헌금은 각자가 낸 금액만 발급하세요. 조직 자체의 헌금을 개인 명의로 발급할 수 없습니다. 주민등록번호와 주소는 인쇄 창에서 입력하세요.</p>
  <button type="button" className="button" disabled={!name||!description.trim()||!date.startsWith(data.year+'-')||!Number.isSafeInteger(total)||total<=0||total>1e12} onClick={()=>{if(name&&!previewGiftForm(name,[{date,amount:total,description,goods}],undefined,data.issuer??undefined))setMsg('팝업을 허용해 주세요.');}}>서식 미리보기</button>
  <button className="button primary" disabled={!name||!data.paperEnabled}>개인 영수증 발급</button></form></>}
- {view==='list'&&<ReceiptRegister year={data.year} version={data.version} save={save}/>}<p role="status">{msg}</p></section>;
+ {view==='list'&&<ReceiptRegister key={data.year+'-'+data.version} year={data.year} version={data.version} save={save}/>}<p role="status">{msg}</p></section>;
 }

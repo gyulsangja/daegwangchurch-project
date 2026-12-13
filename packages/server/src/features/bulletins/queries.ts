@@ -43,8 +43,8 @@ export async function getPublishedBulletins(query = "", take = 30) {
       orderBy: [{ worshipDate: "desc" }, { id: "desc" }],
       take,
     });
-  } catch (error) {
-    console.error("Failed to load published bulletins", error);
+  } catch {
+    console.error("Failed to load published bulletins");
     return [];
   }
 }
@@ -56,8 +56,8 @@ async function readgetPublishedBulletinBySlug(slug: string) {
       where: { slug: decodeContentSlug(slug), ...publishedWhere() },
       include: { pdfMedia: true },
     });
-  } catch (error) {
-    console.error("Failed to load published bulletin", error);
+  } catch {
+    console.error("Failed to load published bulletin");
     return null;
   }
 }

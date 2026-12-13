@@ -52,17 +52,19 @@ export async function checkInquiryRateLimit() {
       RETURNING "requestCount"
     `;
 
-    await getPrisma().inquiryRateLimit.deleteMany({
-      where: { expiresAt: { lt: now }, key: { not: key } },
-    });
-
-    return {
-      allowed: (rows[0]?.requestCount ?? 1) <= MAX_REQUESTS,
-      retryAfterMinutes: WINDOW_MINUTES,
-    };
-  } catch (error) {
-    // Keep the form available before the new migration is deployed.
-    console.error("Failed to apply inquiry rate limit", error);
-    return { allowed: true, retryAfterMinutes: WINDOW_MINUTES };
+    const count = rows[0]?.requestCount;
+    if (!Number.isSafeInteger(count) || count < 1) throw new Error("INVALID_COUNT");
+    // Only clean up when a new window opens. Cleanup never changes the quota decision.
+    if (count === 1) {
+      try {
+        await getPrisma().inquiryRateLimit.deleteMany({ where: { expiresAt: { lt: now }, key: { not: key } } });
+      } catch {
+        console.error("Inquiry quota cleanup failed");
+      }
+    }
+    return { allowed: count <= MAX_REQUESTS, retryAfterMinutes: WINDOW_MINUTES, unavailable: false };
+  } catch {
+    console.error("Inquiry quota check unavailable");
+    return { allowed: false, retryAfterMinutes: WINDOW_MINUTES, unavailable: true };
   }
 }

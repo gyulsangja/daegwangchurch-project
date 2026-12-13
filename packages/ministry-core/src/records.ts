@@ -1,3 +1,4 @@
+import {z} from 'zod';
 import { ministryRecordSchema,recordBatchSchema, type MinistryRecordInput } from '@daegwang/contracts/ministry-records';
 import type { Actor, DirectoryState, Member } from './directory';
 import {attendanceQuery,attendanceBatch} from '@daegwang/contracts/ministry-pastoral';
@@ -25,6 +26,22 @@ export function createRecordService(state: DirectoryState, id: () => string, now
       const own=entries.filter(e=>e.churchId===actor.churchId);
       state.audits.push({id:id(),churchId:actor.churchId,actorId:actor.id,memberId:'',action:'READ',fields:['recordWorkspace',kind],at:now()});
       return {revision:own.length+own.filter(e=>e.voided).length,entries:structuredClone(own.filter(e=>e.kind===kind&&!e.voided))};
+    },
+    cancelBatch(actor:Actor,raw:unknown){
+      if(actor.canDelete!==true)return fail('FORBIDDEN');
+      const input=z.object({
+        kind:z.enum(['EDUCATION','SERVICE']),revision:z.number().int().nonnegative(),
+        ids:z.array(z.string().min(1).max(100)).min(1).max(500),
+        reason:z.string().trim().min(1).max(300),
+      }).strict().parse(raw);
+      const current=this.workspace(actor,input.kind);
+      if(current.revision!==input.revision)return fail('CONFLICT');
+      const ids=new Set(input.ids);
+      const selected=current.entries.filter(row=>ids.has(row.id));
+      if(selected.length!==input.ids.length)return fail('CONFLICT');
+      for(const row of selected)find(actor,row.memberId);
+      for(const row of selected)this.correct(actor,row.memberId,row.id,input.reason);
+      return {cancelled:selected.length};
     },
     batch(actor:Actor,raw:unknown){
       const input=recordBatchSchema.parse(raw);const kinds=new Set(input.rows.map(r=>r.input.kind));

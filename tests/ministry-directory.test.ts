@@ -369,3 +369,47 @@ test('personal family links identify the right spouse and reverse aunt and nephe
  assert.equal(d.detail(admin,c).family?.relatives[0].relationship,'남매');
  assert.deepEqual(d.detail(admin,other).family?.relatives,[]);
 });
+
+test('pastoral trash enforces scope, dependency order, version and restoration',()=>{
+ const d=make(),actor:Actor={...admin,permissions:['CARE'],canDelete:true};
+ const input={kind:'GOAL',title:'Synthetic',date:'2026-10-18',body:'',status:'OPEN'};
+ const goal=d.pastoral.create(actor,input);
+ const plan=d.pastoral.create(actor,{...input,kind:'PLAN',goalId:goal.id,status:'DONE',reflection:'done'});
+ const remove={...plan,version:1,remove:true};
+ for(const denied of [{...actor,canDelete:false},{...actor,canDelete:undefined},{...actor,churchId:'other'},{...actor,permissions:[]}]){
+   assert.throws(()=>d.pastoral.setRemoved(denied,remove),code('FORBIDDEN'));
+ }
+ assert.throws(()=>d.pastoral.setRemoved(actor,{...remove,...goal}),code('INVALID'));
+ d.pastoral.setRemoved(actor,remove);
+ assert.throws(()=>d.pastoral.setRemoved(actor,remove),code('CONFLICT'));
+ assert.throws(()=>d.pastoral.update(actor,{...input,...plan,version:2,kind:'PLAN'}),code('NOT_FOUND'));
+ d.pastoral.setRemoved(actor,{...remove,...goal});
+ assert.throws(()=>d.pastoral.create(actor,{...input,goalId:goal.id}),code('INVALID'));
+ assert.equal(d.pastoral.list(actor).length,0);
+ assert.equal(d.pastoral.calendar(actor,'2026-10').length,0);
+ assert.equal(d.pastoral.list({...actor,canDelete:false},true).length,0);
+ assert.equal(d.pastoral.list(actor,true).length,2);
+ const restore={...plan,version:2,remove:false};
+ assert.throws(()=>d.pastoral.setRemoved(actor,restore),code('INVALID'));
+ d.pastoral.setRemoved(actor,{...restore,...goal});
+ d.pastoral.setRemoved(actor,restore);
+ const saved=d.pastoral.list(actor).find(x=>x.id===plan.id)!;
+ assert.equal(saved.status,'DONE');
+ assert.equal(saved.goalId,goal.id);
+ assert.equal(saved.history[0].note,'done');
+ assert.equal(saved.version,3);
+});
+
+test('cancel selected enrollment with reason, never cancel stale or mixed requests',()=>{
+ const d=make(),actor={...admin,canDelete:true};
+ const data={kind:'EDUCATION',courseId:'NEWCOMER',cohort:'A',date:'2026-03-01',value:'IN_PROGRESS',endDate:null,teacher:'Teacher'};
+ const ids=['A','B'].map(name=>d.records.add(actor,d.create(actor,{...input,name}).id,data).id);
+ const command={kind:'EDUCATION',revision:d.records.workspace(actor,'EDUCATION').revision,reason:'duplicate',ids:[ids[0]]};
+ assert.throws(()=>d.records.cancelBatch({...actor,canDelete:false},command),code('FORBIDDEN'));
+ assert.throws(()=>d.records.cancelBatch(actor,{...command,ids:[ids[0],'missing']}),code('CONFLICT'));
+ assert.equal(d.records.workspace(actor,'EDUCATION').entries.length,2);
+ d.records.cancelBatch(actor,command);
+ assert.throws(()=>d.records.cancelBatch(actor,command),code('CONFLICT'));
+ assert.deepEqual(d.records.workspace(actor,'EDUCATION').entries.map(e=>e.id),[ids[1]]);
+ assert.equal(d.records.snapshot().find(e=>e.id===ids[0])?.correction?.reason,'duplicate');
+});

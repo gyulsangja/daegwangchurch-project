@@ -56,8 +56,8 @@ export async function getPublishedEvents(query = "", take = 50) {
       orderBy: [{ startsAt: "asc" }, { publishedAt: "desc" }],
       take,
     });
-  } catch (error) {
-    console.error("Failed to load published events", error);
+  } catch {
+    console.error("Failed to load published events");
     return [];
   }
 }
@@ -66,8 +66,8 @@ async function readgetPublishedEventBySlug(slug: string) {
   if (!hasDatabaseConfig()) return null;
   try {
     return await getPrisma().event.findFirst({ where: { slug: decodeContentSlug(slug), ...publishedWhere() } });
-  } catch (error) {
-    console.error("Failed to load published event", error);
+  } catch {
+    console.error("Failed to load published event");
     return null;
   }
 }

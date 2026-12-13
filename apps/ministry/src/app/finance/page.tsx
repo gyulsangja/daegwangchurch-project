@@ -18,11 +18,12 @@ export default async function FinancePage() {
 }
 async function AnnualLedger({ministryUrl,...route}:{ministryUrl:string;initialTab:FinanceTab;customHost:boolean}){
   const year=Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Seoul'}).format(new Date()));
+  let data;
   try {
-    const data=await financeSnapshot(year);
-    return <FinanceWorkspace ministryUrl={ministryUrl} {...route} initialData={data}/>;
+    data=await financeSnapshot(year);
   }catch (error) {
     const result=await financeError(error).json();
     return <FinanceWorkspace ministryUrl={ministryUrl} {...route} initialError={result.message}/>;
   }
+  return <FinanceWorkspace ministryUrl={ministryUrl} {...route} initialData={data}/>;
 }

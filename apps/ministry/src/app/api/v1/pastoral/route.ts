@@ -3,6 +3,9 @@ import {pastoralCreate,pastoralChange} from '@daegwang/contracts/ministry-pastor
 import {verifyAddedContentLinks} from '@/lib/verify-content-links';
 import {canReadPastoralCalendar} from '@daegwang/ministry-core/calendar-access';
 import {DirectoryError} from '@daegwang/ministry-core/directory';
+export function PATCH(request:Request){
+ return handle(request,async(service,actor)=>service.pastoral.setRemoved(actor,await readInput(request,1024)));
+}
 export function POST(request:Request){return handle(request,async(service,actor)=>{
  if(!canReadPastoralCalendar(actor))throw new DirectoryError('FORBIDDEN');
  const input=pastoralCreate.parse(await readInput(request,64000));

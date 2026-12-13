@@ -53,6 +53,7 @@ export function createDirectory(initial: DirectoryState, id: () => string, now =
   };
   const summary = (member: Member) => ({ id: member.id, name: member.name, status: member.status, position: member.position, organizationIds: [...member.organizationIds], createdAt: member.createdAt });
   return {
+    newAudits(offset:number){return structuredClone(state.audits.slice(offset));},
     snapshot():DirectorySnapshot { return {schemaVersion:1,state:structuredClone(state),years:years.snapshot(),records:records.snapshot(),pastoral:pastoral.snapshot(),attendanceSessions:records.sessionSnapshot()}; },
     years, records, pastoral, families:createFamilyService(state,id,now,fail),
     config(actor: Actor) {

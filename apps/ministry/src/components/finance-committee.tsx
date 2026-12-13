@@ -16,8 +16,7 @@ export function FinanceCommittee({year,version,meetingDate,manager}:{manager:boo
   const [recipient,setRecipient]=useState('');
   const [part,setPart]=useState('full'),[note,setNote]=useState('');
   useEffect(()=>{
-    const cancel=new AbortController();setReports(null);setError(false);
-    setArchive(null);setFeedback('');
+    const cancel=new AbortController();
     fetch('/api/v1/finance?year='+year+'&committeeFiles=1'+(id?'&archive='+encodeURIComponent(id):''),{cache:'no-store',signal:cancel.signal})
       .then(async response=>{if(!response.ok)throw Error();return response.json()})
       .then(v=>{if(cancel.signal.aborted)return;setReports(v.reports);if(id){setArchive(v);setNote(v.note);setArchives(list=>[{id:v.id,revision:v.revision,meetingDate:v.meetingDate,reference:v.reference},...list.filter(a=>a.id!==v.id)].sort((a,b)=>b.revision-a.revision))}else{setArchives(v.archives);setNote('')}})
@@ -26,6 +25,10 @@ export function FinanceCommittee({year,version,meetingDate,manager}:{manager:boo
   },[year,version,retry,id]);
   const [current,next]=reports??[];
   const priorAccounts=new Map(current?.categories.map(c=>[c.id,c]));
+  function load(next:string){
+    setReports(null);setError(false);setArchive(null);setFeedback('');
+    setId(next);setRetry(n=>n+1);
+  }
   async function preserve(event:React.FormEvent){
     event.preventDefault();if(saving.current||!current||!next)return;
     const body={action:'COMMITTEE_ARCHIVE',year,version:current.version,nextVersion:next.version,meetingDate,reference:ref.trim(),note:note.trim()};
@@ -34,17 +37,17 @@ export function FinanceCommittee({year,version,meetingDate,manager}:{manager:boo
     try{const response=await fetch('/api/v1/finance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,requestId:pending.current.id})});
       const result=await response.json();if(!response.ok)throw Error(result.message||'보존에 실패했습니다.');
 
-      setId(result.id);setRef('');pending.current={signature:'',id:''};
+      load(result.id);setRef('');pending.current={signature:'',id:''};
     }catch(e){setFeedback(e instanceof Error?e.message:'보존하지 못했습니다.')}finally{saving.current=false;setBusy(false)}
   }
   return <section className="committee-report">
-    <div className="finance-no-print"><label>자료 버전<select disabled={busy} value={id} onChange={e=>setId(e.target.value)}><option value="">현재 장부 · 작업본</option>{archives.map(a=><option key={a.id} value={a.id}>보존본 {a.revision} · {a.meetingDate} · {a.reference}</option>)}</select></label></div>
+    <div className="finance-no-print"><label>자료 버전<select disabled={busy} value={id} onChange={e=>load(e.target.value)}><option value="">현재 장부 · 작업본</option>{archives.map(a=><option key={a.id} value={a.id}>보존본 {a.revision} · {a.meetingDate} · {a.reference}</option>)}</select></label></div>
     {archive&&<p>위원회 보존본 {archive.revision} · 회의록 근거 {archive.reference}</p>}
     <div className="finance-actions finance-no-print"><label>배부처<select value={recipient} onChange={e=>setRecipient(e.target.value)}><option value="">위원회 내부</option><option>당회</option><option>제직회</option><option>공동의회</option></select></label><label>위원회 자료 구성<select value={part} onChange={e=>setPart(e.target.value)}><option value="full">보고 본문 + 세부 별첨</option><option value="main">보고 본문만</option><option value="detail">세부 별첨만</option></select></label>
     <button className="button primary" disabled={!reports||!reports.some(r=>r.available)} onClick={()=>window.print()}>선택한 자료 인쇄 / PDF 저장</button></div>
     <small>대한예수교장로회 대광교회 · 예결산위원회{recipient&&' · '+recipient+' 제출용'}</small><h2>{year}년 결산안 · {year+1}년 예산안</h2>
     <p>위원회 심의자료 · 연간 전체 · 단위 원{(archive?.meetingDate||meetingDate)&&' · 회의일 '+(archive?.meetingDate||meetingDate)}</p>
-    {error?<p role="alert">연간 자료 조회에 실패했습니다. <button onClick={()=>setRetry(retry+1)}>다시 조회</button></p>:!reports?<p role="status">두 회계연도의 자료를 불러오는 중…</p>:<>
+    {error?<p role="alert">연간 자료 조회에 실패했습니다. <button onClick={()=>load(id)}>다시 조회</button></p>:!reports?<p role="status">두 회계연도의 자료를 불러오는 중…</p>:<>
       {!current.available&&<p>{year}년 결산 장부 미개설</p>}
       {!next.available&&<p>{year+1}년 예산 장부 미개설</p>}
       {part!=='detail'&&<>
@@ -76,7 +79,7 @@ export function FinanceCommittee({year,version,meetingDate,manager}:{manager:boo
           ])}</tbody></table></div>;
         })}</section>)}</div>}
       {manager&&!id&&year<2200&&<details className="finance-no-print"><summary>심의 자료 보존</summary><form className="finance-actions" onSubmit={preserve}><label>회의록·심의 근거<input required maxLength={150} value={ref} onChange={e=>setRef(e.target.value)} placeholder="회의명·안건 번호"/></label><button className="button" disabled={busy||!meetingDate||(!current.available&&!next.available)}>현재 수치로 보존본 생성</button></form><p>헌금자 이름 등 개인정보는 메모에 적지 마세요. 보존 시점의 수치와 근거를 새 버전에 기록합니다.</p></details>}
-      {feedback&&<p role="alert">{feedback} <button className="button" onClick={()=>setRetry(retry+1)}>장부 다시 조회</button></p>}
+      {feedback&&<p role="alert">{feedback} <button className="button" onClick={()=>load(id)}>장부 다시 조회</button></p>}
     </>}
   </section>;
 }

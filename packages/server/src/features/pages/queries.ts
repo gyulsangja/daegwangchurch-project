@@ -8,8 +8,8 @@ async function getPage(key: string, publishedOnly: boolean) {
   if (!hasDatabaseConfig()) return null;
   try {
     return await getPrisma().page.findFirst({ where: { key, deletedAt: null, ...(publishedOnly ? { status: "PUBLISHED" as const } : {}) } });
-  } catch (error) {
-    console.error(`Failed to load page ${key}`, error);
+  } catch {
+    console.error(`Failed to load page ${key}`);
     return null;
   }
 }

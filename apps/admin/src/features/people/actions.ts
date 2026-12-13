@@ -51,7 +51,7 @@ async function uploadProfileImage(file: File) {
 async function removeProfileImage(bucket: string, objectPath: string) {
   const supabase = await createClient();
   const { error } = await supabase.storage.from(bucket).remove([objectPath]);
-  if (error) console.error("Failed to remove profile image", error);
+  if (error) console.error("Failed to remove profile image");
 }
 
 function revalidatePeople() {
@@ -94,8 +94,8 @@ export async function createPersonAction(_state: PersonActionState, formData: Fo
       createdId = person.id;
       await tx.activityLog.create({ data: { actorId: admin.id, action: "CREATE", entityType: "Person", entityId: person.id, summary: `교역자 '${person.name}' 등록` } });
     });
-  } catch (error) {
-    console.error("Failed to create person", error);
+  } catch {
+    console.error("Failed to create person");
     if (objectPath) await removeProfileImage(PUBLIC_BUCKET, objectPath);
     return { message: "교역자 정보를 저장하지 못했습니다." };
   }
@@ -146,8 +146,8 @@ export async function updatePersonAction(id: string, _state: PersonActionState, 
       // Keep shared image bytes; reference-aware cleanup handles unused media.
       await tx.activityLog.create({ data: { actorId: admin.id, action: "UPDATE", entityType: "Person", entityId: person.id, summary: `교역자 '${person.name}' 수정`, changes: { replacedImage } } });
     });
-  } catch (error) {
-    console.error("Failed to update person", error);
+  } catch {
+    console.error("Failed to update person");
     if (objectPath) await removeProfileImage(PUBLIC_BUCKET, objectPath);
     return { message: "교역자 정보를 수정하지 못했습니다." };
   }

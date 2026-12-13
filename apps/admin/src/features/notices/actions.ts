@@ -79,7 +79,7 @@ async function removeStorageObjects(items: Array<{ bucket: string; objectPath: s
   const grouped = Map.groupBy(items, (item) => item.bucket);
   for (const [bucket, objects] of grouped) {
     const { error } = await supabase.storage.from(bucket).remove(objects.map((item) => item.objectPath));
-    if (error) console.error("Failed to remove notice attachments", error);
+    if (error) console.error("Failed to remove notice attachments");
   }
 }
 
@@ -151,8 +151,8 @@ export async function createNoticeAction(
         },
       });
     });
-  } catch (error) {
-    console.error("Failed to create notice", error);
+  } catch {
+    console.error("Failed to create notice");
     await removeStorageObjects(uploaded.map((item) => ({ bucket: PUBLIC_BUCKET, objectPath: item.objectPath })));
     return { message: "공지사항을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   }
@@ -230,8 +230,8 @@ export async function updateNoticeAction(
       });
     });
 
-  } catch (error) {
-    console.error("Failed to update notice", error);
+  } catch {
+    console.error("Failed to update notice");
     await removeStorageObjects(uploaded.map((item) => ({ bucket: PUBLIC_BUCKET, objectPath: item.objectPath })));
     return { message: "공지사항을 수정하지 못했습니다. 다른 화면에서 변경되었을 수 있으니 게시물을 다시 열어 확인해 주세요." };
   }

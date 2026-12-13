@@ -3,6 +3,18 @@ import type { NextConfig } from "next";
 import {legacyManagementPaths} from '@daegwang/contracts/management-routes';
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{
+      source: '/:path*',
+      headers: [
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    }];
+  },
   // Add Korean link-preview crawlers while preserving the installed Next.js defaults.
   htmlLimitedBots: new RegExp(HTML_LIMITED_BOT_UA_RE.source + "|KAKAOTALK|kakaoscrap|Daumoa", "i"),
   transpilePackages: ['@daegwang/contracts', '@daegwang/database', '@daegwang/server', '@daegwang/config', '@daegwang/web-ui', '@daegwang/design-tokens'],

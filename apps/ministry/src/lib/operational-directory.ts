@@ -25,7 +25,7 @@ export async function operationalDirectory(userId:string,churchId:string,aal='aa
  const security={aal,enforceMfa:false};
  const actor=await ministryTransaction(ministryPool(),userId,churchId,async(_db,grant):Promise<Actor>=>({id:userId,churchId,role:grant.role,organizationIds:grant.organizationIds,scopeYear:grant.scopeYear,canPrint:grant.canPrint,canDelete:grant.canDelete,permissions:grant.care?['CARE']:[]}),{...security,readOnly:true});
  const service=asyncDirectory(async(group,method,args)=>{
-  if(['snapshot','sessionSnapshot','capture','syncMember','activeYear'].includes(method))throw new Error('INTERNAL_METHOD');
+  if(['snapshot','newAudits','sessionSnapshot','capture','syncMember','activeYear'].includes(method))throw new Error('INTERNAL_METHOD');
   const readPlan=directoryReadPlan(group,method) as readonly MinistryTable[]|undefined;
   return ministryTransaction(ministryPool(),userId,churchId,async(db,grant)=>{
    if(['CONTENT','COUNCIL'].includes(grant.role)&&!contentOnlyOperationAllowed(group,method))throw new MinistryAccessError();
@@ -37,7 +37,7 @@ export async function operationalDirectory(userId:string,churchId:string,aal='aa
    const result=invokeDirectory(domain,group,method,[current,...args.slice(1)]);
    if(readPlan){
     // Reads may append a required access audit, but never rewrite domain rows.
-    const added=domain.snapshot().state.audits.slice(before.audits.length);
+    const added=domain.newAudits(before.audits.length);
     await appendMinistryAudits(db,churchId,added.map(a=>({id:a.id,payload:a})));
    }else await writeMinistryRows(db,churchId,before,rows(domain.snapshot()));
    return result;

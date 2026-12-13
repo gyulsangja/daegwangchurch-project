@@ -40,8 +40,8 @@ export async function getVisiblePeople() {
       include: { profileImage: true },
       orderBy: [{ isSeniorPastor: "desc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
     });
-  } catch (error) {
-    console.error("Failed to load visible people", error);
+  } catch {
+    console.error("Failed to load visible people");
     return [];
   }
 }

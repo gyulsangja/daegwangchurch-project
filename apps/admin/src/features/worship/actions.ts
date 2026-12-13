@@ -43,7 +43,7 @@ export async function createWorshipAction(
   } catch (error) {
     const state = validationState(error);
     if (state) return state;
-    console.error("Failed to create worship content", error);
+    console.error("Failed to create worship content");
     return { message: "저장하지 못했습니다. 동일한 영상이 이미 등록되었는지 확인해 주세요." };
   }
   revalidateWorship();
@@ -66,7 +66,7 @@ export async function updateWorshipAction(
     if(error instanceof Error&&error.message==='CONFLICT')return {message:'다른 화면에서 수정되었습니다. 새로고침 후 다시 확인해 주세요.'};
     const state = validationState(error);
     if (state) return state;
-    console.error("Failed to update worship content", error);
+    console.error("Failed to update worship content");
     return { message: "수정 내용을 저장하지 못했습니다." };
   }
   revalidateWorship();

@@ -17,6 +17,9 @@ export async function submitInquiryAction(
   }
 
   const rateLimit = await checkInquiryRateLimit();
+  if (rateLimit.unavailable) {
+    return { message: "지금은 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요." };
+  }
   if (!rateLimit.allowed) {
     return {
       message: `짧은 시간에 너무 많은 문의가 접수되었습니다. 약 ${rateLimit.retryAfterMinutes}분 후 다시 시도해 주세요.`,
@@ -38,8 +41,8 @@ export async function submitInquiryAction(
         privacyAgreedAt: new Date(),
       },
     });
-  } catch (error) {
-    console.error("Failed to submit inquiry", error);
+  } catch {
+    console.error("Failed to submit inquiry");
     return { message: "문의를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   }
 
