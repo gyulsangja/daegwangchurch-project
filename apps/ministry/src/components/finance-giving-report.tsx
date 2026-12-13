@@ -1,4 +1,5 @@
 'use client';
+import {PageNavigator} from '@daegwang/web-ui/components/ui/page-navigator';
 import {useEffect,useMemo,useState} from 'react';
 import {flushSync} from 'react-dom';
 import type {FinanceSnapshot} from '@daegwang/contracts/finance';
@@ -88,6 +89,6 @@ export function GivingReport({data,period,download}:{data:FinanceSnapshot;period
     <div className="finance-actions finance-no-print"><button className="button" disabled={!rows.length} onClick={()=>{flushSync(()=>setPrinting(true));try{window.print()}finally{setPrinting(false)}}}>조회 결과 인쇄</button>
     <button className="button" disabled={!rows.length} onClick={()=>download([['날짜','명의','구분','헌금 종류','금액'],...rows.map(r=>[r.e.date,r.name,r.kind,r.category,r.e.amount])],'헌금내역')}>조회 결과 CSV</button></div>
     {rows.length?<><ul className="giving-mobile-list" aria-label="헌금 조회 결과">{rows.slice(current*pageSize,(current+1)*pageSize).map(r=><li key={r.e.id}><time>{r.e.date}</time><strong>{won(r.e.amount)}</strong><span>{r.name} · {r.kind}</span><span>{r.category}</span></li>)}</ul><div className="finance-table giving-wide-table"><table><thead><tr><th>헌금일</th><th>명의</th><th>헌금 종류</th><th>금액</th></tr></thead><tbody>{(printing?rows:rows.slice(current*pageSize,(current+1)*pageSize)).map(r=><tr key={r.e.id}><td>{r.e.date}</td><td>{r.name} · {r.kind}</td><td>{r.category}</td><td>{won(r.e.amount)}</td></tr>)}</tbody></table></div></>:<p>이 기간과 조건에 해당하는 헌금이 없습니다.</p>}
-    {last>0&&<div className="finance-actions finance-no-print"><button className="button" disabled={!current} onClick={()=>setPage(current-1)}>이전</button><span>{current+1} / {last+1}페이지</span><button className="button" disabled={current===last} onClick={()=>setPage(current+1)}>다음</button></div>}
+    {last>0&&<PageNavigator page={current} pages={last+1} setPage={setPage}/>}
   </section>;
 }

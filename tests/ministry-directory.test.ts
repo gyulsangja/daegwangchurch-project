@@ -413,3 +413,15 @@ test('cancel selected enrollment with reason, never cancel stale or mixed reques
  assert.deepEqual(d.records.workspace(actor,'EDUCATION').entries.map(e=>e.id),[ids[1]]);
  assert.equal(d.records.snapshot().find(e=>e.id===ids[0])?.correction?.reason,'duplicate');
 });
+
+test('member pagination clamps out-of-range pages and retains the current filter',()=>{
+ const d=make();
+ for(let i=0;i<13;i++)d.create(admin,{...input,name:'FixturePage'+i});
+ const last=d.list(admin,{q:'FixturePage',page:50});
+ assert.equal(last.page,2);
+ assert.equal(last.total,13);
+ assert.equal(last.items.length,1);
+ const empty=d.list(admin,{q:'NoSuchPerson',page:50});
+ assert.equal(empty.page,1);
+ assert.equal(empty.items.length,0);
+});

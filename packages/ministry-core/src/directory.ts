@@ -71,7 +71,8 @@ export function createDirectory(initial: DirectoryState, id: () => string, now =
       const rows = state.members.filter(member => visible(actor, member) && member.name.includes(query.q) && (!query.status || member.status === query.status) && (!query.organizationId || member.organizationIds.includes(query.organizationId)))
         .sort((a, b) => a.name.localeCompare(b.name, 'ko') || a.id.localeCompare(b.id));
       const pageSize = 12;
-      return { items: rows.slice((query.page - 1) * pageSize, query.page * pageSize).map(summary), total: rows.length, page: query.page, pageSize };
+      const page = Math.min(query.page, Math.max(1, Math.ceil(rows.length / pageSize)));
+      return { items: rows.slice((page - 1) * pageSize, page * pageSize).map(summary), total: rows.length, page, pageSize };
     },
     linkCandidates(actor:Actor){
       church(actor);if(actor.role!=='ADMIN')throw new DirectoryError('FORBIDDEN');

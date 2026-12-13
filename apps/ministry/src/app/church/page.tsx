@@ -1,3 +1,4 @@
+import {PageNavigator} from '@daegwang/web-ui/components/ui/page-navigator';
 import {ListHeading} from '@/components/list-heading';
 import Link from 'next/link';
 import styles from './church.module.css';
@@ -17,7 +18,7 @@ async function Published({kind,month,page,otherPage}:{kind:'events'|'notices';mo
   const link=(next:number)=>href(month,kind==='events'?next:otherPage,kind==='notices'?next:otherPage);
   return <section className="panel detail-body"><h2>{kind==='events'?`${month} 교회 공개 일정`:'최근 공개 공지사항'}</h2><p className="muted">{kind==='events'?'홈페이지·앱에 공개된 같은 일정입니다.':'선택한 월과 관계없이 현재 게시 중인 공지입니다.'}</p>
     {!result.data.length?<p className="empty">{page?'이 페이지에 자료가 없습니다.':'현재 공개된 자료가 없습니다.'}</p>:<ul className="history-list">{result.data.map(row=><li key={row.id}><strong>{row.title}</strong><p>{'startsAt'in row?<>{date(row.startsAt,row.isAllDay)}{row.endsAt&&` ~ ${date(row.endsAt,row.isAllDay)}`}{row.isAllDay&&' · 종일'}{row.location&&` · ${row.location}`}</>:<>{'isImportant'in row&&row.isImportant?'중요 · ':''}{'publishedAt'in row&&date(row.publishedAt,true)}{'attachmentCount'in row&&row.attachmentCount>0&&` · 첨부 ${row.attachmentCount}개`}</>}</p></li>)}</ul>}
-    <div className="chips">{page>0&&<Link className="button" href={link(page-1)}>이전 페이지</Link>}{result.nextPage!==null&&<Link className="button" href={link(result.nextPage)}>다음 페이지</Link>}<a className="button" href={`https://daegwangchurch.kr/news/${kind}`} target="_blank" rel="noopener noreferrer">홈페이지에서 보기 ↗</a></div>
+    <div className="chips"><PageNavigator page={page} hasNext={result.nextPage!==null} url={link(page)} offset={0} param={kind==='events'?'eventPage':'noticePage'}/><a className="button" href={`https://daegwangchurch.kr/news/${kind}`} target="_blank" rel="noopener noreferrer">홈페이지에서 보기 ↗</a></div>
   </section>;
 }
 async function Pastoral({month}:{month:string}){

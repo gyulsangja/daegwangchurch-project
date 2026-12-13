@@ -1,4 +1,5 @@
 'use client';
+import {PageNavigator} from '@daegwang/web-ui/components/ui/page-navigator';
 
 import {useMemo,useState} from 'react';
 import type {FinanceSnapshot} from '@daegwang/contracts/finance';
@@ -37,7 +38,7 @@ export function FinanceAudit({events}:{events:FinanceSnapshot['events']}){
         {shown[i-1]?.day!==r.day&&<h3 className="audit-day">{r.day}</h3>}
         <div className="audit-event"><time dateTime={r.at}>{r.time}</time><div><strong>{r.label}</strong>{r.reason&&<p>{r.reason}</p>}</div></div>
       </div>)}
-      {pages>1&&<div className="finance-actions"><button className="button" disabled={!current} onClick={()=>setPage(current-1)}>이전</button><span>{current+1} / {pages}페이지</span><button className="button" disabled={current+1===pages} onClick={()=>setPage(current+1)}>다음</button></div>}
+      {pages>1&&<PageNavigator page={current} pages={pages} setPage={setPage}/>}
     </>}
   </section>;
 }
