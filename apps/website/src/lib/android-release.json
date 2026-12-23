@@ -1,7 +1,8 @@
 {
+  "expiresAt": "2027-01-06T18:19:57.330Z",
   "applicationId": "org.daegwangchurch.app",
-  "version": "1.0.2",
-  "build": 3,
-  "downloadUrl": "https://expo.dev/artifacts/eas/ct1yOD7KGqM6OSvgJDtfJEP_OLoCPOpGf-TTO1GVW1M.apk",
-  "notes": "화면 틀을 먼저 보여주고 데이터 영역에 로딩을 표시합니다. 앱 시작 대기와 중복 조회를 줄였습니다."
+  "version": "1.0.3",
+  "build": 4,
+  "downloadUrl": "https://expo.dev/artifacts/eas/x_Nnqq5BpZGzzjd2RfRK2IZuGawBhnwy-Ud8yoxTcx8.apk",
+  "notes": "기관 출석과 회의록을 공동체에서 이용할 수 있습니다. 묵상 메뉴와 출석 필터, 실행 취소, 개인정보 안내를 개선했습니다."
 }

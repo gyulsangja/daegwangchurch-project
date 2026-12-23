@@ -2,7 +2,7 @@
 
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
+import styles from "./album-viewer.module.css";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -19,26 +19,35 @@ export function AlbumGallery({ images }: { images: GalleryImage[] }) {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
         {images.map((image, index) => (
           <button key={image.id} type="button" onClick={() => setSelectedIndex(index)} className="focus-ring group overflow-hidden rounded-2xl border border-border bg-background-muted text-left">
-            <Image src={image.url} alt={image.alt} width={900} height={675} className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+            <Image src={'/api/album-thumb/'+encodeURIComponent(image.id)} alt={image.alt} width={900} height={675} className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
             {image.caption ? <span className="block px-4 py-3 text-sm text-text-secondary">{image.caption}</span> : null}
           </button>
         ))}
       </div>
-      <Dialog open={selected !== null} onClose={() => setSelectedIndex(null)} maxWidth="lg" fullWidth>
-        {selected ? (
-          <DialogContent className="relative bg-black p-2! sm:p-6!">
-            <IconButton onClick={() => setSelectedIndex(null)} aria-label="닫기" className="absolute right-3 top-3 z-10 bg-black/60! text-white!"><X aria-hidden="true" /></IconButton>
-            {images.length > 1 ? <IconButton onClick={() => move(-1)} aria-label="이전 사진" className="absolute left-3 top-1/2 z-10 -translate-y-1/2 bg-black/60! text-white!"><ChevronLeft aria-hidden="true" /></IconButton> : null}
-            <Image src={selected.url} alt={selected.alt} width={1600} height={1200} className="max-h-[80vh] w-full object-contain" />
-            {images.length > 1 ? <IconButton onClick={() => move(1)} aria-label="다음 사진" className="absolute right-3 top-1/2 z-10 -translate-y-1/2 bg-black/60! text-white!"><ChevronRight aria-hidden="true" /></IconButton> : null}
-            {selected.caption ? <p className="px-4 pt-4 text-center text-sm text-white">{selected.caption}</p> : null}
+      <Dialog aria-label="사진 크게 보기" onKeyDown={e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}
+      }} open={!!selected} onClose={()=>setSelectedIndex(null)} maxWidth="lg" fullWidth
+        slotProps={{paper:{sx:{margin:{xs:'8px',sm:'24px'},width:{xs:'calc(100% - 16px)',sm:'calc(100% - 48px)'},maxHeight:'calc(100dvh - 24px)',backgroundColor:'#0e1716'}}}}>
+        {selected && (
+          <DialogContent sx={{padding:0,color:'white'}}>
+            <div className={styles.toolbar}>
+              <span role="status">{(selectedIndex??0)+1} / {images.length}</span>
+              <button type="button" onClick={()=>setSelectedIndex(null)} aria-label="닫기"><X aria-hidden="true"/></button>
+            </div>
+            <div className={styles.stage}>
+              <Image key={selected.id} src={selected.url} alt={selected.alt} width={1600} height={1200} loading="eager" />
+              {images.length>1&&<>
+                <button type="button" className={styles.previous} onClick={()=>move(-1)} aria-label="이전 사진"><ChevronLeft aria-hidden="true"/></button>
+                <button type="button" className={styles.next} onClick={()=>move(1)} aria-label="다음 사진"><ChevronRight aria-hidden="true"/></button>
+              </>}
+            </div>
+            {selected.caption&&<p className={styles.caption}>{selected.caption}</p>}
           </DialogContent>
-        ) : null}
+        )}
       </Dialog>
     </>
   );
 }
-

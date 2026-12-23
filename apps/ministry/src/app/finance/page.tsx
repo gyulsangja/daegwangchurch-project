@@ -20,7 +20,7 @@ async function AnnualLedger({ministryUrl,...route}:{ministryUrl:string;initialTa
   const year=Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Seoul'}).format(new Date()));
   let data;
   try {
-    data=await financeSnapshot(year);
+    data=await financeSnapshot(year,undefined,route.initialTab==='overview');
   }catch (error) {
     const result=await financeError(error).json();
     return <FinanceWorkspace ministryUrl={ministryUrl} {...route} initialError={result.message}/>;

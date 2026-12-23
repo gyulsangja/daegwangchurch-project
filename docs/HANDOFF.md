@@ -1,5 +1,15 @@
 # 작업 인수인계
 
+## 2026-12-24 · 교회 서비스 개선 / Android 1.0.3 (4)
+
+- 기준 79315b8. 홈페이지 행사앨범은 페이지당 12개, 검색어와 페이지 유지, 공개 사진만 축소본으로 표시. 통합관리 사진첩도 페이지 이동 영역을 별도 배치. 신규 sharp 직접 의존성은 기존 잠금 버전 사용.
+- 모바일 공동체·묵상 탭, 기관 명단 필터와 실행 취소·하단 저장. 통계는 요청 시 조회. 재정 현황은 기존 권한 함수 결과에서 전표와 이름 등을 제외해 전달하며 장부 상세는 별도 로드. 기존 함수 내부 연간 집계 비용은 남는다.
+- 교인 명부 → AI 연결 안내(/members/mcp)는 문서 전용. 외부 AI 연결이나 권한 부여 없음.
+- 약관 /terms 및 /privacy, 가입·탈퇴 안내와 동의 버전 변경. 운영 고지 대조 및 게시일 반영. 기존 회원에 대한 불리한 변경 시 별도 고지·필요한 재동의, 민감정보 처리 근거·별도 동의, 교적·출석·회의록 보유 기간, 사진 게시 권한과 국외 처리 위탁 국가·수탁사·이전 시기·파기 조건을 교회가 확인해야 한다. 시행일·기관 보존 기한은 임의 확정하지 않았다.
+- 검증은 격리 프로젝트에서 npm run type-check, lint, check:boundaries, test:ministry, test:mobile, test:release-features, node --import tsx --test tests/ux-projection.test.ts tests/units.test.ts tests/units-mcp.test.mjs packages/server/src/features/member/account.test.ts, 웹·Android 번들, 가상 자료 Chrome. 운영 DB·실제 회원·스토어·외부 AI 조작 없음.
+- 참고 https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&nttId=12021 및 https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029708921
+- 확대 사진의 화살표는 이미지 기준으로 배치. 닫기 및 번호는 별도 상단. 설치 파일 경로는 apps/website/src/lib/android-release.json 참조. 기존 서명·preview 유지, Play 제출 없음.
+
 ## 기관 출석과 회의록
 
 모바일 소식 메뉴와 교적 출석부 연결. 019 회의록 스키마 적용. 지정 부서장과 승인된 계정 연결 기준, 로컬 MCP의 별도 입력 동의 및 검증 절차는 [기관 운영 안내](UNIT_WORKSPACE.md) 참조. Android 재빌드 및 외부 AI 연결은 별도.

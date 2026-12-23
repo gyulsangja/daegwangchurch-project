@@ -11,7 +11,9 @@ export function SignupScreen() {
   const options = useMemberOptions(); const policy = options.data?.policy;
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [ageConfirmed, setAgeConfirmed] = useState(false);
-  const [accepted, setAccepted] = useState(false); const [showPolicy, setShowPolicy] = useState(false);
+  const [acceptedTerms,setTerms]=useState('');
+  const [acceptedPrivacy,setPrivacy]=useState('');
+  const accepted=!!policy?.version&&acceptedTerms===policy.version&&acceptedPrivacy===policy.version; const [showPolicy, setShowPolicy] = useState(false);
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [done, setDone] = useState(false);
   const lock = useRef(false);
   const needsConsent = !!policy?.terms.trim() && !!policy?.privacy.trim();
@@ -38,7 +40,11 @@ export function SignupScreen() {
       {showPolicy && <View style={{ gap: 12 }}><Card title="이용약관">{policy?.terms || '등록된 내용이 없습니다.'}</Card><Card title="개인정보 안내">{policy?.privacy || '등록된 내용이 없습니다.'}</Card></View>}
       <Check label="만 14세 이상입니다 (필수)" value={ageConfirmed} onChange={setAgeConfirmed} disabled={busy} />
       <Text style={styles.caption}>만 14세 미만은 가입할 수 없어요. 공개 말씀·주보는 가입 없이 볼 수 있어요.</Text>
-      {needsConsent && <Check label="이용약관 및 개인정보 안내에 동의합니다" value={accepted} onChange={setAccepted} />}
+      {needsConsent && policy && <>
+        <Check label="이용약관에 동의합니다 (필수)" value={acceptedTerms===policy.version} disabled={busy} onChange={v=>setTerms(v?policy.version:'')} />
+        <Text style={styles.caption}>회원 인증을 위해 이메일·인증 정보·회원 식별자·연령 확인과 동의 이력을 탈퇴 시까지 처리합니다. 거부하면 가입할 수 없으며 공개 말씀과 주보는 계속 볼 수 있습니다. 교인 확인과 상담 신청은 선택입니다.</Text>
+        <Check label="회원가입 개인정보 수집·이용에 동의합니다 (필수)" value={acceptedPrivacy===policy.version} disabled={busy} onChange={v=>setPrivacy(v?policy.version:'')} />
+      </>}
       {!!error && <Text accessibilityRole="alert" style={styles.caption}>{error}</Text>}
       {!options.loading && !options.error && !registrationReady && <Text style={styles.caption}>회원가입 안내와 계정 삭제 절차를 준비하고 있어요. 공개 말씀·주보는 가입 없이 볼 수 있어요.</Text>}
       <Action title={busy ? '가입 중…' : '가입하기'} disabled={busy || !ageConfirmed || !registrationReady || !accepted || !email.trim() || password.length < 8} onPress={() => void submit()} />

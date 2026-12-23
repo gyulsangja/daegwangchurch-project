@@ -2,16 +2,17 @@
 import {PageNavigator} from '@daegwang/web-ui/components/ui/page-navigator';
 
 import {financeHref,financeTab} from '../lib/finance-routes';
-import {FinanceAudit} from './finance-audit';
-import {MoneyAccounts} from './finance-money-accounts';
-import {RepeatPayment} from './finance-repeat-payment';
+import dynamic from 'next/dynamic';
+const FinanceAudit=dynamic(()=>import('./finance-audit').then(m=>m.FinanceAudit),{loading:()=> <p role="status">화면을 불러오는 중…</p>});
+const MoneyAccounts=dynamic(()=>import('./finance-money-accounts').then(m=>m.MoneyAccounts),{loading:()=> <p role="status">화면을 불러오는 중…</p>});
+const RepeatPayment=dynamic(()=>import('./finance-repeat-payment').then(m=>m.RepeatPayment),{loading:()=> <p role="status">화면을 불러오는 중…</p>});
 import { PeriodPicker, type Period } from './finance-period';
 import {MonthClose, CategoryEditor} from './finance-controls';
 import { GiftSource,PaperDesk } from './finance-paper-desk';
 import {groupedAccounts} from './finance-account-groups';
-import { MeetingReport } from './finance-meeting-report';
-import {GivingReport} from './finance-giving-report';
-import { FinanceTax } from './finance-tax';
+const MeetingReport=dynamic(()=>import('./finance-meeting-report').then(m=>m.MeetingReport),{loading:()=> <p role="status">화면을 불러오는 중…</p>});
+const GivingReport=dynamic(()=>import('./finance-giving-report').then(m=>m.GivingReport),{loading:()=> <p role="status">화면을 불러오는 중…</p>});
+const FinanceTax=dynamic(()=>import('./finance-tax').then(m=>m.FinanceTax),{loading:()=> <p role="status">화면을 불러오는 중…</p>});
 import { LogoutButton } from './logout-button';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { financeCsv, financeRoles, financeTotals, type FinanceEntry, type FinanceSnapshot } from '@daegwang/contracts/finance';
@@ -57,7 +58,7 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
   const [closingOpen, setClosingOpen] = useState(false);
   const annualView = annualTabs.includes(tab) || (tab === 'budget' && closingOpen);
   const range = annualView ? null : period;
-  const periodQuery = range ? '&'+new URLSearchParams(range).toString() : '';
+  const periodQuery = (range ? '&'+new URLSearchParams(range).toString() : '')+(tab==='overview'?'&overview=1':'');
   const periodLabel = range ? range.start+' ~ '+range.end : year+'년 전체';
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(!initialData&&!initialError);
@@ -78,12 +79,12 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
     window.addEventListener('popstate',restore);
     return ()=>window.removeEventListener('popstate',restore);
   },[]);
-  const [loadedKey,setLoadedKey]=useState(initialData?String(initialData.year):'');
-  const initialYear=useRef(initialData?.year??(initialError?year:undefined));
+  const [loadedKey,setLoadedKey]=useState(initialData?String(initialData.year)+periodQuery:'');
+  const initialYear=useRef(initialData||initialError?String(year)+periodQuery:undefined);
   const lock = useRef(false);
   const pending = useRef<{ signature: string; id: string } | null>(null);
   useEffect(() => {
-    if(initialYear.current===year && !reload && !periodQuery)return;
+    if(initialYear.current===String(year)+periodQuery && !reload)return;
     initialYear.current=undefined;
     const controller = new AbortController();
     async function load() {
@@ -97,8 +98,8 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
         if (!controller.signal.aborted) { setData(null); setError(cause instanceof Error ? cause.message : '재정 자료를 불러오지 못했습니다.'); }
       } finally { if (!controller.signal.aborted) setLoading(false); }
     }
-    void load();
-    return () => controller.abort();
+    const timer=setTimeout(()=>void load(),0);
+    return () => {clearTimeout(timer);controller.abort();};
   }, [year, reload, periodQuery]);
 
   async function save(command: Record<string, unknown>) {
@@ -121,13 +122,14 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
     event.preventDefault(); const form = event.currentTarget; const fields = new FormData(form);
     void save(build(fields)).then(saved => { if (saved) form.reset(); });
   }
+  const drafts=useMemo(()=>data?.draftCount??data?.entries.filter(e=>e.status==='DRAFT').length??0,[data]);
   const manager = data?.role === 'MANAGER';
   const writer = manager || data?.role === 'BOOKKEEPER';
   const detail = !!data?.role && data.role !== 'REPORTER';
-  const enabled = !!data?.version && !data.closed && !loading && !busy;
+  const enabled = !!data?.version && !data.closed && !loading && !busy && loadedKey===String(year)+periodQuery;
   const activeTab = data && !data.role && data.canManageAccess ? 'access' : tab;
   const visibleTabs = tabs.filter(item => item.id === 'access' ? data?.canManageAccess : item.id==='audit' ? manager || data?.role==='AUDITOR' : ['accounts','categories','tax','payroll'].includes(item.id) ? manager : ['entries', 'giving'].includes(item.id) ? detail : !!data?.role);
-  const totals = data ? financeTotals(data) : { income: 0, expense: 0, budget: 0, balance: 0 };
+  const totals = useMemo(()=>data ? financeTotals(data) : { income: 0, expense: 0, budget: 0, balance: 0 },[data]);
   const indexes=useMemo(()=>({
     accounts:new Map(data?.accounts.map(a=>[a.id,a.name])),categories:new Map(data?.categories.map(c=>[c.id,c.name])),members:new Map(data?.members.map(m=>[m.id,m.name]))
   }),[data]);
@@ -197,7 +199,7 @@ export function FinanceWorkspace({ministryUrl,initialTab='overview',customHost=f
       {activeTab === 'overview' && data.role && <>
         <div className="finance-metrics">{[['전기 이월', totals.balance-totals.income+totals.expense],['수입 합계', totals.income], ['지출 합계', totals.expense], ['기간 말 잔액', totals.balance]].map(([label, value]) => <article className="panel" key={label}><span>{label}</span><strong>{won(Number(value))}</strong></article>)}</div>
         <div className="finance-columns"><section className="panel detail-body"><h2>기간 말 통장·현금 잔액</h2>{data.accounts.map(account => <div className="finance-line" key={account.id}><span>{account.name}</span><strong>{won(account.balance)}</strong></div>)}{!data.accounts.length && <p>등록된 계좌가 없습니다.</p>}</section><section className="panel detail-body"><h2>기간 집행 / 연간 예산</h2>{data.categories.filter(c => c.kind === 'EXPENSE').map(category => <div className="finance-progress" key={category.id}><div className="finance-line"><span>{category.name}</span><strong>{category.budget ? Math.round(category.actual / category.budget * 100) : category.actual ? '예산 미등록' : 0}{category.budget ? '%' : ''}</strong></div><progress aria-label={`${category.name} 집행률`} max={Math.max(category.budget, category.actual, 1)} value={category.actual}/><small>{won(category.actual)} / {won(category.budget)}{category.actual > category.budget && ' · 예산 초과'}</small></div>)}</section></div>
-        {detail && data.entries.some(e=>e.status==='DRAFT') && <section className="panel detail-body"><h2>기존 미처리 전표 {data.entries.filter(e => e.status === 'DRAFT').length}건</h2><p>승인된 전표가 수입·지출과 잔액에 반영됩니다. 계좌 간 이체는 수입·지출 합계에서 제외됩니다.</p><button className="button" onClick={() => { setEntryKind('ALL');setQuery('');setPage(0);setAccountFilter('ALL');setStatement('');setStatus('DRAFT'); setTab('entries'); }}>승인 대기 확인</button></section>}
+        {detail && drafts>0 && <section className="panel detail-body"><h2>기존 미처리 전표 {drafts}건</h2><p>승인된 전표가 수입·지출과 잔액에 반영됩니다. 계좌 간 이체는 수입·지출 합계에서 제외됩니다.</p><button className="button" onClick={() => { setEntryKind('ALL');setQuery('');setPage(0);setAccountFilter('ALL');setStatement('');setStatus('DRAFT'); setTab('entries'); }}>승인 대기 확인</button></section>}
       </>}
       {activeTab === 'entries' && detail && <>
         {editing ? <form className="panel detail-body" onSubmit={event => { event.preventDefault(); void save({ action: 'ENTRY_RECORD', ...Object.fromEntries(Object.entries(editing).filter(([key]) => !['status', 'createdBy', 'approvedBy'].includes(key))) }).then(saved => { if (saved) { setEditing(null);setTab('overview');setNotice('저장했습니다. 장부와 잔액에 반영했습니다.'); } }); }}>

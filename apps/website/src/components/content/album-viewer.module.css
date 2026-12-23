@@ -1,0 +1,11 @@
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 18px;font-size:15px;font-variant-numeric:tabular-nums}
+.stage{position:relative;isolation:isolate;background:#070d0c}
+.stage img{display:block;width:100%;height:auto;max-height:calc(100dvh - 150px);object-fit:contain}
+.stage button,.toolbar button{display:grid;place-items:center;width:46px;height:46px;padding:0;background:rgba(6,16,14,.76);color:white;border:1px solid #ffffff63;border-radius:50%;cursor:pointer}
+.stage button{position:absolute;top:50%;transform:translateY(-50%);z-index:1}
+.previous{left:clamp(6px,2vw,22px)}
+.next{right:clamp(6px,2vw,22px)}
+.toolbar button{border-color:transparent}
+.stage button:hover,.toolbar button:hover{background:#21594f}
+.stage button:focus-visible,.toolbar button:focus-visible{outline:3px solid #ffe6a3;outline-offset:2px}
+.caption{text-align:center;line-height:1.55;overflow-wrap:anywhere;margin:0;padding:10px 16px;max-height:70px;overflow:auto}

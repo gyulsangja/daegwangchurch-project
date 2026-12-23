@@ -1,6 +1,5 @@
-import { preloadWorship } from '../lib/api';
+import {useEffect} from 'react';
 import { Stack } from 'expo-router';
-import { useEffect } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -14,7 +13,6 @@ import { AppUpdate } from '../components/app-update';
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function Layout() {
-  useEffect(() => { void preloadWorship(); }, []);
   const [loaded, error] = useAppFonts();
   useEffect(() => { if (loaded || error) void SplashScreen.hideAsync().catch(() => {}); }, [loaded, error]);
   if (!loaded && !error) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, backgroundColor: colors.background }}><Image source={require('../../assets/figma/church-mark.png')} style={{ width: 48, height: 57 }} accessibilityLabel="대광교회" /><ActivityIndicator accessibilityLabel="앱을 준비하는 중" color={colors.primary} /><Text style={{ color: colors.text, fontSize: 16 }}>앱을 준비하고 있습니다.</Text></View>;

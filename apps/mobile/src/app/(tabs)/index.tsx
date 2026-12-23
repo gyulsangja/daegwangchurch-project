@@ -14,7 +14,7 @@ export default function Home() {
     { title: '주보', hint: '예배 순서', route: '/bulletins' as const, icon: require('../../../assets/tab-icons/news.png') },
     { title: '설교', hint: '말씀 다시 듣기', route: '/sermons' as const, icon: require('../../../assets/tab-icons/worship.png') },
     { title: '기도', hint: '잠시 기도하기', route: '/quiet-prayer' as const, icon: require('../../../assets/tab-icons/church.png') },
-    { title: '나의 기록', hint: '묵상과 기도', route: '/my' as const, icon: require('../../../assets/tab-icons/my.png') },
+    { title: '나의 기록', hint: '묵상과 기도', route: '/records' as const, icon: require('../../../assets/tab-icons/my.png') },
   ];
   return <AppScreen title="대광교회" home>
     <HomeLive />
@@ -33,7 +33,7 @@ export default function Home() {
     <View style={home.grid}>{shortcuts.map(shortcut => <Pressable key={shortcut.route} accessibilityRole="button" accessibilityLabel={shortcut.title} onPress={() => router.navigate(shortcut.route)} style={home.shortcut}>
       <Image source={shortcut.icon} style={{ width: 25, height: 25 }} accessible={false} /><View style={{ flex: 1 }}><Text style={home.shortcutTitle}>{shortcut.title}</Text><Text style={home.hint}>{shortcut.hint}</Text></View>
     </Pressable>)}</View>
-    <View style={home.links}><Pressable accessibilityRole="button" onPress={() => router.navigate('/news')} style={home.listLink}><Text style={home.shortcutTitle}>교회·모임 소식</Text><Text style={home.link}>공지와 일정 ›</Text></Pressable><Pressable accessibilityRole="button" onPress={() => router.push('/church-info/location')} style={home.listLink}><Text style={home.shortcutTitle}>오시는 길</Text><Text style={home.link}>지도 보기 ›</Text></Pressable></View>
+    <View style={home.links}><Pressable accessibilityRole="button" onPress={()=>router.push('/units')} style={home.listLink}><Text style={home.shortcutTitle}>기관 출석·회의록</Text><Text style={home.link}>내 기관 ›</Text></Pressable><Pressable accessibilityRole="button" onPress={() => router.navigate('/news')} style={home.listLink}><Text style={home.shortcutTitle}>교회·모임 소식</Text><Text style={home.link}>공지와 일정 ›</Text></Pressable><Pressable accessibilityRole="button" onPress={() => router.push('/church')} style={home.listLink}><Text style={home.shortcutTitle}>교회 안내</Text><Text style={home.link}>예배·오시는 길 ›</Text></Pressable></View>
   </AppScreen>;
 }
 const home = StyleSheet.create({

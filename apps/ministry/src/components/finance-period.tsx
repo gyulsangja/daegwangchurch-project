@@ -14,6 +14,10 @@ export function PeriodPicker({year,value,disabled,onChange}:{year:number;value:P
   const active=!value?'year':value.start===full.start&&value.end===full.end?String(month):'range';
   function close(){setEditing(false);picker.current?.focus();}
   return <div className="period-control" onKeyDown={e=>{if(editing&&e.key==='Escape'){e.preventDefault();close();}}}>
+    {!editing&&<div className="period-steps">
+      <button type="button" className="button" disabled={disabled||active==='range'||month===1} onClick={()=>onChange(monthRange(year,month?month-1:12))} aria-label={month?'이전 달':'12월 보기'}>‹</button>
+      <button type="button" className="button" disabled={disabled||active==='range'||month===12} onClick={()=>onChange(monthRange(year,month+1))} aria-label={month?'다음 달':'1월 보기'}>›</button>
+    </div>}
     <label>조회 기간<select ref={picker} value={editing?'custom':active} disabled={disabled} onChange={e=>{
       const choice=e.target.value;
       if(choice==='custom'){setStart(value?.start??year+'-01-01');setEnd(value?.end??year+'-12-31');setEditing(true);}

@@ -6,8 +6,8 @@ import { colors } from '../../components/ui';
 const tabs = [
   { name: 'index', title: '홈', icon: require('../../../assets/tab-icons/home.png') },
   { name: 'worship', title: '말씀', icon: require('../../../assets/tab-icons/worship.png') },
-  { name: 'news', title: '소식', icon: require('../../../assets/tab-icons/news.png') },
-  { name: 'church', title: '교회', icon: require('../../../assets/tab-icons/church.png') },
+  { name: 'daily', title: '묵상', icon: require('../../../assets/tab-icons/church.png') },
+  { name: 'news', title: '공동체', icon: require('../../../assets/tab-icons/news.png') },
   { name: 'my', title: '나의', icon: require('../../../assets/tab-icons/my.png') },
 ];
 
@@ -19,7 +19,7 @@ export default function TabLayout() {
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', paddingTop: 10, paddingHorizontal: 20, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         {tabs.map((tab) => {
           const route = state.routes.find((entry) => entry.name === tab.name)!;
-          const selected = state.routes[state.index].key === route.key;
+          const selected = state.routes[state.index].key === route.key || (state.routes[state.index].name==='church'&&tab.name==='news');
           return <Pressable key={tab.name} accessibilityRole="tab" accessibilityLabel={`${tab.title} 탭`} aria-selected={selected} accessibilityState={{ selected }}
             onPress={() => { const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true }); if (!selected && !event.defaultPrevented) navigation.navigate(route.name, route.params); }}
             onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}

@@ -14,10 +14,10 @@ type AlbumDetail = {
   images: Array<{ id: string; url: string; alt: string; caption: string }>;
 };
 
-export function AlbumDetailPage({ album }: { album: AlbumDetail }) {
+export function AlbumDetailPage({ album,back }: { album: AlbumDetail;back:string }) {
   return (
     <ContentShell>
-      <Link href="/news/albums" className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full font-bold text-text-secondary hover:text-primary-700"><ArrowLeft aria-hidden="true" className="size-4" /> 목록으로</Link>
+      <Link href={back} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full font-bold text-text-secondary hover:text-primary-700"><ArrowLeft aria-hidden="true" className="size-4" /> 목록으로</Link>
       <article className="mt-8">
         <header className="border-b border-border pb-8">
           <Chip label={album.category} color="primary" variant="outlined" />

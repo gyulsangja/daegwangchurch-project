@@ -38,6 +38,7 @@ function Privacy() {
     {!!options.error && <Failure message={options.error} retry={options.reload} />}{!!profile.error && <Failure message={profile.error} retry={profile.reload} />}
     <Card title="동의 내역">{profile.data?.consentVersion ? `기록된 동의 버전: ${profile.data.consentVersion}` : '확인된 가입 동의 내역이 없습니다.'}</Card>
     <MenuCard title="선택 알림 설정" description="가입 필수 동의와 별도로 선택합니다." onPress={() => router.push('/notifications/settings')} />
+    <Card title="이용약관">{options.data?.policy?.terms || '홈페이지 하단 이용약관을 확인해 주세요.'}</Card>
     <Card title="개인정보 처리방침">{options.data?.policy?.privacy ?? '실제 개인정보 처리방침과 수집 항목은 확정 전입니다.'}</Card>
     <MenuCard title="계정 삭제 안내" onPress={() => router.push('/account/delete')} />
   </AppScreen>;
@@ -52,6 +53,7 @@ function DeleteAccount() {
   async function sendCode() { if (lock.current || !session?.user.email) return; lock.current = true; setBusy(true); setError(''); try { await accountClient.recover(session.user.email); setSent(true); } catch { setError('인증 메일을 요청하지 못했습니다. 잠시 후 다시 시도해 주세요.'); } finally { lock.current = false; setBusy(false); } }
   return <AppScreen title="회원탈퇴 안내" onBack={() => router.dismissTo('/account')}>
     {options.loading && <ActivityIndicator accessibilityLabel="탈퇴 안내를 불러오는 중" />}{!!options.error && <Failure message={options.error} retry={options.reload} />}
+    <Card title="교회 기록은 별도로 관리됩니다">탈퇴하면 앱 계정과 교적의 연결이 해제됩니다. 교적·출석·회의록·회계 증빙은 자동으로 모두 삭제되지 않습니다. 별도 정정이나 삭제는 교회 대표번호 02-857-0191로 문의해 주세요.</Card>
     <IntroCard title="탈퇴 전 확인해 주세요">{options.data?.policy?.deletion ?? '삭제 대상과 보관 기준은 아직 확정 전입니다. 현재 실제 탈퇴는 진행할 수 없습니다.'}</IntroCard>
     <Check label="내용을 확인했습니다" value={checked} onChange={setChecked} disabled={!options.data?.deletion || busy} />
     {socialOnly ? <><Card title="이메일로 본인 확인">SNS 계정에는 앱 비밀번호가 없습니다. 가입 이메일의 인증번호로 탈퇴 요청을 확인합니다.</Card><Action title={sent ? '인증 메일 다시 요청' : '인증 메일 요청'} disabled={busy || !options.data?.recovery || !options.data?.deletion} onPress={() => void sendCode()} />{sent && <Text style={styles.caption}>메일을 확인해 주세요. 스팸함도 확인할 수 있어요.</Text>}<FormField label="이메일 인증번호" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={8} editable={!busy} /></> : <FormField label="현재 비밀번호" value={password} onChangeText={setPassword} secureTextEntry maxLength={128} editable={!busy && !!options.data?.deletion} />}

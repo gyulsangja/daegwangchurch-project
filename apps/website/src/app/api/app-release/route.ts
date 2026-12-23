@@ -1,5 +1,5 @@
-import release from '@/lib/android-release.json';
+import {activeAndroidRelease} from '@/lib/app-download';
 
 export function GET() {
-  return Response.json(release, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(activeAndroidRelease(), { headers: { 'Cache-Control': 'no-store' } });
 }

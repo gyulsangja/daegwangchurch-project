@@ -1,11 +1,12 @@
+import {churchTerms,signupPrivacy} from '@daegwang/contracts/church-policy';
 import type { AccountPolicy } from './account-service';
 
 // Versioned notice also becomes part of the persisted consent snapshot.
 export function withAgePolicy(policy: AccountPolicy): AccountPolicy {
   return {
     ...policy,
-    version: `${policy.version.slice(0, 80)}-age14-20261018`,
-    terms: `${policy.terms}\n회원가입은 만 14세 이상만 가능합니다. 가입 시 본인이 연령을 확인하며 생년월일이나 신분증은 수집하지 않습니다. 공개 말씀·주보·교회 안내는 가입 없이 이용할 수 있습니다.`.trim(),
-    privacy: `${policy.privacy}\n회원가입과 로그인을 위해 이메일, 인증 정보와 회원 식별자를 처리하며, 연령 확인 및 정책 동의 이력을 저장합니다. 선택한 기능에서 작성한 프로필·묵상·기도·일정·교인 확인 정보와 알림 설정을 처리합니다. 상담·심방은 별도 신청과 안내에 따라 처리합니다. 앱 MY의 회원탈퇴 또는 https://daegwangchurch.kr/account-deletion 에서 계정 삭제를 요청할 수 있습니다. 개인정보 보호 담당자: 한상은 성도. 문의: 교회 대표번호 02-857-0191. 상세 안내: https://daegwangchurch.kr/privacy`.trim(),
+    version: `${policy.version.slice(0, 80)}-age14-community-v2`,
+    terms: [policy.terms,'2026년 12월 24일 개정 · 신규 가입 시 적용',...churchTerms.map(([title,body],index)=>'제'+(index+1)+'조 '+title+'\n'+body)].join('\n\n').trim(),
+    privacy: [policy.privacy,signupPrivacy,'교적을 연결하면 소속 기관의 공개 회의록을 읽을 수 있습니다. 지정 임원이 기록한 출석과 교회가 별도로 관리하는 교적·회의록은 앱 탈퇴만으로 일괄 삭제되지 않습니다. 상담·심방 요청은 최대 5년 보관하며 탈퇴 시 연결된 요청을 삭제합니다.','개인정보 보호 담당자 한상은 성도 · 교회 대표번호 02-857-0191','상세 안내 https://daegwangchurch.kr/privacy','계정 삭제 https://daegwangchurch.kr/account-deletion'].join('\n\n').trim(),
   };
 }

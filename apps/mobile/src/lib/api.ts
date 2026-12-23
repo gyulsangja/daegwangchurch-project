@@ -11,4 +11,3 @@ export const worshipClient = { ...client, list: (options: WorshipListOptions = {
   const query = { ...options, signal: undefined };
   return cache.read(key(query), () => client.list(query), force);
 } };
-export const preloadWorship = () => Promise.allSettled([worshipClient.list(), worshipClient.list({ type: 'ALL', group: 'sunday' })]);

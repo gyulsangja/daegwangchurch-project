@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       return Response.json(await receiptRegister(year,basis==='issue'),{headers:{'Cache-Control':'private, no-store'}});
     }
     const period = params.has('start') || params.has('end') ? z.object({ start:z.iso.date(),end:z.iso.date() }).refine(p=>p.start<=p.end && [p.start,p.end].every(d=>Number(d.slice(0,4))===year)).parse({start:params.get('start'),end:params.get('end')}) : undefined;
-    const snapshot=await financeSnapshot(year, period);
+    const snapshot=await financeSnapshot(year, period,params.get('overview')==='1'||params.get('summary')==='1'||params.get('committee')==='1');
     if(params.get('committee')==='1'){
       if(!snapshot.role)return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
       return Response.json({year,available:!!snapshot.version,closed:snapshot.closed,categories:snapshot.categories},{headers:{'Cache-Control':'private, no-store'}});

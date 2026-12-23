@@ -15,8 +15,16 @@ export const financeSession = cache(async () => {
   if (session.nextLevel === 'aal2' && session.aal !== 'aal2') throw new Error('MINISTRY_MFA_REQUIRED');
   return session;
 });
-export async function financeSnapshot(year: number, period?: {start:string; end:string}) {
+export async function financeSnapshot(year: number, period?: {start:string; end:string},overview=false) {
   const { user, aal } = await financeSession();
+  // Keep personal ledger details out of the dashboard response, including the initial RSC payload.
+  if(overview)return accessQuery<FinanceSnapshot>(user.id,aal,`
+    WITH source AS MATERIALIZED (SELECT finance.giving_workspace($1::integer,$2::date,$3::date) AS d)
+    SELECT CASE WHEN d->>'role' IS NULL THEN d ELSE
+      (d - ARRAY['entries','members','grants','events','receipts','issuer','families','organizations'])
+      || jsonb_build_object('entries','[]'::jsonb,'members','[]'::jsonb,'grants','[]'::jsonb,'events','[]'::jsonb,
+        'draftCount',(SELECT count(*) FROM jsonb_array_elements(d->'entries') e WHERE e->>'status'='DRAFT'))
+      END AS result FROM source`,[year,period?.start??null,period?.end??null]);
   return accessQuery<FinanceSnapshot>(user.id, aal, 'SELECT finance.giving_workspace($1::integer,$2::date,$3::date) AS result',[year,period?.start??null,period?.end??null]);
 }
 export async function givingDirectory(year:number){

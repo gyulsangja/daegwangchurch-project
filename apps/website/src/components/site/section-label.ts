@@ -12,6 +12,6 @@ const labels: Record<string, string> = {
   'NOTICE': '함께 나누는 소식', 'NOTICES': '함께 나누는 소식', 'BULLETIN': '주보', 'BULLETINS': '주보', 'EVENTS': '함께하는 교회생활',
   'ALBUMS': '우리의 소중한 순간', 'GALLERY': '우리의 소중한 순간', 'NEWCOMER': '새가족 안내', 'EDUCATION': '믿음으로 함께 자라요',
   'SUNDAY MORNING': '주일 오전예배', 'SUNDAY AFTERNOON': '주일 오후예배', 'WEDNESDAY': '수요예배', 'FIRST HOUR': '첫시간 주님께',
-  'SPECIAL WORSHIP': '특별 예배', 'PRIVACY': '개인정보 안내',
+  'SPECIAL WORSHIP': '특별 예배', 'PRIVACY': '개인정보 안내', 'TERMS':'함께 지키는 약속',
 };
 export function sectionLabel(value: string) { return labels[value] ?? value; }

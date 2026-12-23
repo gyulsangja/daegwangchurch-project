@@ -44,26 +44,28 @@ function publishedWhere(): Prisma.AlbumWhereInput {
   return { status: "PUBLISHED", deletedAt: null, OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] };
 }
 
-export async function getPublishedAlbums(query = "", take = 30) {
-  if (!hasDatabaseConfig()) return [];
-  const keyword = query.trim();
-  try {
-    return await getPrisma().album.findMany({
-      where: {
-        AND: [publishedWhere()],
-        ...(keyword ? { OR: [
-          { title: { contains: keyword, mode: "insensitive" as const } },
-          { category: { contains: keyword, mode: "insensitive" as const } },
-        ] } : {}),
-      },
-      select: { ...albumListSelect, description: true },
-      orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }, { id: "desc" }],
-      take,
-    });
-  } catch {
-    console.error("Failed to load published albums");
-    return [];
-  }
+export async function publishedAlbumPage(query:string, requested:number, size=12){
+  const empty={total:0,page:0,pages:0,albums:[]};
+  if(!hasDatabaseConfig())return empty;
+  const db=getPrisma();
+  const where:Prisma.AlbumWhereInput={AND:[publishedWhere()],...(query?{OR:[
+    {title:{contains:query,mode:'insensitive'}},{category:{contains:query,mode:'insensitive'}}
+  ]}:{})};
+  const total=await db.album.count({where});
+  if(!total)return empty;
+  const pages=Math.ceil(total/size);
+  const page=Math.min(pages-1,Math.max(0,requested-1));
+  const albums=await db.album.findMany({where,select:{...albumListSelect,coverImageId:true,coverImage:false,_count:{select:{images:{where:{media:{visibility:'PUBLIC',deletedAt:null}}}}}},
+    orderBy:[{publishedAt:{sort:'desc',nulls:'last'}},{createdAt:'desc'},{id:'desc'}],skip:page*size,take:size});
+  return {total,page,pages,albums};
+}
+
+export function getPublishedPhoto(id:string){
+  if(!hasDatabaseConfig())return null;
+  const album=publishedWhere();
+  return getPrisma().media.findFirst({where:{id,deletedAt:null,visibility:'PUBLIC',OR:[
+    {albums:{some:album}},{albumImages:{some:{album}}}
+  ]},select:{bucket:true,objectPath:true}});
 }
 
 export const getPublishedAlbumBySlug = cache(readPublishedAlbum);

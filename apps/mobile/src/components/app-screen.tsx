@@ -23,7 +23,7 @@ export function FeatureNoticeProvider({ children }: PropsWithChildren) {
   </NoticeContext.Provider>;
 }
 
-export function AppScreen({ title, home = false, onBack, children }: PropsWithChildren<{ title: string; home?: boolean; onBack?: () => void }>) {
+export function AppScreen({ title, home = false, onBack, children, footer }: PropsWithChildren<{ footer?: React.ReactNode; title: string; home?: boolean; onBack?: () => void }>) {
   return <SafeAreaView edges={['top', 'left', 'right']} style={styles.page}>
     <View style={[screenStyles.header, onBack && { paddingVertical: 12 }]}>
       {home && <Image source={require('../../assets/figma/church-mark.png')} style={screenStyles.logo} accessible={false} />}
@@ -36,6 +36,7 @@ export function AppScreen({ title, home = false, onBack, children }: PropsWithCh
     {process.env.EXPO_PUBLIC_DEMO_MODE === 'true' && <Text style={[styles.caption, { textAlign: 'center', paddingHorizontal: 12, paddingBottom: 6 }]}>개발 체험 · 가상 정보만 입력{'\n'}실제 접수·발송 없음</Text>}
     <KeyboardAvoidingView style={styles.page} enabled={Platform.OS !== 'web'} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} style={styles.page} contentContainerStyle={[styles.body, home && screenStyles.homeBody]}>{children}</ScrollView>
+      {footer}
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }

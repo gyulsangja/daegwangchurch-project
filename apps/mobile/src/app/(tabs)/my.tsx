@@ -9,7 +9,8 @@ export default function MyGuest() {
   const options = useMemberOptions();
   const notice = useFeatureNotice();
   const { session, signOut } = useMemberSession();
-  if (session) return <AppScreen title="나의 기록">
+  if (session) return <AppScreen title="나의">
+    <MenuCard title="교회 안내" description="예배 시간과 오시는 길" onPress={()=>router.push('/church')} />
     <IntroCard title="나의 신앙생활">묵상과 개인 기도는 나만 볼 수 있어요.</IntroCard>
     <MenuCard title="말씀 · 묵상 · 기도 캘린더" description="하루의 말씀과 나의 기록을 한곳에서" onPress={() => router.push('/records')} />
     <MenuCard title="이어가는 기도제목" description="제목별로 모아 보는 기도 · 응답과 감사" onPress={() => router.push({ pathname: '/records', params: { kind: 'SPECIAL_PRAYER' } })} />
@@ -24,7 +25,8 @@ export default function MyGuest() {
     <MenuCard title="앱 이용 안내" description="처음 이용하는 분을 위한 도움말" onPress={() => router.push('/help')} />
     <Action title="로그아웃" onPress={() => { void signOut().catch(cause => notice('로그아웃 안내', cause.message)); }} />
   </AppScreen>;
-  return <AppScreen title="나의 기록">
+  return <AppScreen title="나의">
+    <MenuCard title="교회 안내" description="예배 시간과 오시는 길" onPress={()=>router.push('/church')} />
     <IntroCard title="나의 신앙생활 기록">로그인하면 묵상과 기도를 나만의 기록으로 남길 수 있어요.</IntroCard>
     <Action title="로그인" onPress={() => router.push('/login')} />
     <MenuCard title="회원가입" onPress={() => router.push('/signup')} />
