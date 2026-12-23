@@ -108,7 +108,9 @@ export function safeMemberReturn(value?: string): Href {
 export function MemberGate({ children, returnTo = '/my' }: PropsWithChildren<{ returnTo?: string }>) {
   const { session, restoring } = useMemberSession();
   if (restoring) return <AppScreen title="나의 교회생활"><ActivityIndicator accessibilityLabel="저장된 로그인 확인 중" /></AppScreen>;
-  if (!session) return <AppScreen title="회원 기능" onBack={() => router.replace('/my')}><IntroCard title="나만의 기록을 남겨보세요">개인 묵상과 기도를 이용하려면 로그인해 주세요.</IntroCard><Action title="로그인" onPress={() => router.push({ pathname: '/login', params: { returnTo: safeMemberReturn(returnTo) as string } })} /></AppScreen>;
+  const units = returnTo === '/units';
+  if (!session) return <AppScreen title={units ? '기관 출석·회의록' : '회원 기능'} onBack={() => router.replace(units ? '/news' : '/my')}>
+    <IntroCard title={units ? '소속 기관 확인을 위해 로그인해 주세요' : '나만의 기록을 남겨보세요'}>{units ? '소속 교인은 공개된 회의록을 읽을 수 있습니다. 지정된 임원은 출석을 체크하고 회의록을 작성할 수 있습니다.' : '개인 묵상과 기도를 이용하려면 로그인해 주세요.'}</IntroCard><Action title="로그인" onPress={() => router.push({ pathname: '/login', params: { returnTo: safeMemberReturn(returnTo) as string } })} /></AppScreen>;
   return <PrivateContent key={session.user.id}>{children}</PrivateContent>;
 }
 function PrivateContent({ children }: PropsWithChildren) { return <>{children}</>; }
