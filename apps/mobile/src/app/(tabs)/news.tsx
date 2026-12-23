@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 export default function NewsHub() {
   return <AppScreen title="소식">
     <IntroCard title="함께하는 교회생활">교회의 소식과 함께 기도할 내용을 만나보세요.</IntroCard>
+    <MenuCard title="기관 출석·회의록" description="담당 출석부와 소속 기관 회의록" onPress={() => router.push('/units')} />
     <MenuCard title="우리 모임 소식" description="전도회·소속 소식과 관심 모임 알림" onPress={() => router.push('/groups')} />
     {[
       ['공지사항', '주요 공지와 교회 안내'], ['주보', '이번 주 주보와 지난 주보'],

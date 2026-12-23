@@ -17,7 +17,7 @@ import { sessionStorage } from '../lib/session-storage';
 
 const sessionKey = 'daegwang-member-session-v1';
 const auth = createMemberAuth(process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { storage: sessionStorage, storageKey: sessionKey, useProcessLock: Platform.OS !== 'web' });
-type SessionContext = { restoring:boolean; session: Session | null; configured: boolean; client: ReturnType<typeof createMemberClient>; bookmarks: ReturnType<typeof createBookmarkClient>; schedules: ReturnType<typeof createScheduleClient>; extras: ReturnType<typeof createMemberExtrasClient>; push: ReturnType<typeof createPushClient>; signIn: (email: string, password: string) => Promise<void>; signInSocial: (provider: 'google' | 'kakao', input: { displayName: string; consent: true; ageConfirmed: true; policyVersion: string; churchRequest?: ChurchDetails }) => Promise<boolean>; signOut: () => Promise<void> };
+type SessionContext = { getToken:()=>Promise<string|null>; restoring:boolean; session: Session | null; configured: boolean; client: ReturnType<typeof createMemberClient>; bookmarks: ReturnType<typeof createBookmarkClient>; schedules: ReturnType<typeof createScheduleClient>; extras: ReturnType<typeof createMemberExtrasClient>; push: ReturnType<typeof createPushClient>; signIn: (email: string, password: string) => Promise<void>; signInSocial: (provider: 'google' | 'kakao', input: { displayName: string; consent: true; ageConfirmed: true; policyVersion: string; churchRequest?: ChurchDetails }) => Promise<boolean>; signOut: () => Promise<void> };
 const Context = createContext<SessionContext | null>(null);
 export function MemberSessionProvider({ children }: PropsWithChildren) {
   const [restoring, setRestoring] = useState(!!auth);
@@ -58,7 +58,7 @@ export function MemberSessionProvider({ children }: PropsWithChildren) {
   // Factory keeps the token callback for later HTTP requests.
   // eslint-disable-next-line react-hooks/refs
   const push = useMemo(() => createPushClient(process.env.EXPO_PUBLIC_API_BASE_URL, getToken), [getToken]);
-  const value: SessionContext = { restoring, session, client, bookmarks, schedules, extras, push, configured: !!auth,
+  const value: SessionContext = { getToken, restoring, session, client, bookmarks, schedules, extras, push, configured: !!auth,
     async signInSocial(provider, input) {
       if (!auth) throw new Error('로그인 연결을 준비하고 있습니다.');
       const next = await authenticateSocial(provider, input);
@@ -97,6 +97,7 @@ export function safeMemberReturn(value?: string): Href {
     const valid = [...url.searchParams].every(([key, item]) => url.searchParams.getAll(key).length === 1 && (key === 'kind' ? ['REFLECTION', 'PRAYER', 'SPECIAL_PRAYER'].includes(item) : key === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(item) : ['worshipId','reflectionId','prayerTopicId'].includes(key) && /^[a-zA-Z0-9_-]{1,100}$/.test(item)));
     return valid && !url.hash ? value as Href : '/my';
   }
+  if (value === '/units') return '/units';
   if (value === '/groups') return '/groups';
   if (value && /^\/(records|schedules)\/edit\/[a-zA-Z0-9_-]+$/.test(value)) return value as Href;
   if (value && /^\/(account(?:\/(?:privacy|delete|church))?|notifications(?:\/(?:settings|[a-zA-Z0-9_-]+))?|care\/(?:requests|new(?:\?kind=(?:COUNSELING|VISIT))?|[a-zA-Z0-9_-]+))$/.test(value)) return value as Href;

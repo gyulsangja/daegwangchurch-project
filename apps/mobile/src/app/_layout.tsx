@@ -24,6 +24,7 @@ export default function Layout() {
     <Stack.Screen name="login" options={{ headerShown: false }} />
     <Stack.Screen name="help" options={{ headerShown: false }} />
     <Stack.Screen name="quiet-prayer" options={{ headerShown: false }} />
+    <Stack.Screen name="units" options={{ headerShown: false }} />
     <Stack.Screen name="groups" options={{ headerShown: false }} />
     <Stack.Screen name="signup" options={{ headerShown: false }} />
     <Stack.Screen name="recover" options={{ headerShown: false }} />
